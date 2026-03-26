@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>场景 A：关键信息提取与行动 — 用户用例发散树</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+.hero{text-align:center;padding:50px 20px 30px}
+.hero h1{font-size:28px;font-weight:800;background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.hero .sub{font-size:14px;color:#94a3b8;margin-bottom:14px}
+.hero .ver{display:inline-block;padding:4px 14px;border:1px solid #334155;border-radius:16px;font-size:12px;color:#cbd5e1;font-weight:600}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;max-width:1100px;margin:0 auto 36px;padding:0 24px}
+.stat-card{background:#1e293b;border-radius:12px;padding:18px 14px;text-align:center;transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.stat-card .icon{font-size:26px;margin-bottom:4px}
+.stat-card .num{font-size:24px;font-weight:800;color:#f1f5f9}
+.stat-card .lbl{font-size:11px;color:#94a3b8;margin-top:2px}
+.container{max-width:1100px;margin:0 auto;padding:0 24px 60px}
+.section-title{font-size:17px;font-weight:700;margin:28px 0 14px;padding-left:12px;border-left:4px solid #818cf8;color:#f1f5f9}
+.section-sub{font-size:12px;color:#94a3b8;margin:-8px 0 14px 16px}
+.data-table{width:100%;background:#1e293b;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.3);border-collapse:collapse;margin-bottom:20px}
+.data-table thead th{background:#334155;padding:9px 12px;font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px;text-align:left;border-bottom:1px solid #475569;white-space:nowrap}
+.data-table td{padding:9px 12px;border-bottom:1px solid #334155;font-size:12px;color:#cbd5e1;vertical-align:top}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.03)}
+.matrix-table td,.matrix-table th{text-align:center;padding:7px 5px;font-size:11px}
+.matrix-table td:first-child,.matrix-table th:first-child{text-align:left;font-weight:700;white-space:nowrap}
+.star-high{color:#fbbf24;font-weight:700}
+.star-mid{color:#94a3b8}
+.star-low{color:#475569}
+.star-none{color:#334155}
+.user-card{background:#1e293b;border-radius:12px;margin-bottom:20px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.user-card-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#334155;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap;gap:8px}
+.user-card-title{display:flex;align-items:center;gap:10px}
+.user-card-icon{font-size:22px}
+.user-card-name{font-size:17px;font-weight:700;color:#f1f5f9}
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;white-space:nowrap}
+.badge-amber{background:rgba(251,191,36,.15);color:#fde68a}
+.badge-blue{background:rgba(56,189,248,.15);color:#7dd3fc}
+.badge-purple{background:rgba(139,92,246,.2);color:#c4b5fd}
+.badge-green{background:rgba(34,197,94,.15);color:#86efac}
+.user-card-pain{padding:10px 20px;font-size:12px;color:#94a3b8;background:rgba(0,0,0,.15);border-bottom:1px solid #334155;line-height:1.6}
+.user-card-pain b{color:#fbbf24;font-weight:700}
+.doc-group{padding:14px 20px;border-bottom:1px solid #334155}
+.doc-group:last-child{border-bottom:none}
+.doc-group-header{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.doc-group-header:hover .doc-group-title{color:#818cf8}
+.doc-group-freq{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px}
+.freq-high{background:rgba(251,191,36,.2);color:#fbbf24}
+.freq-mid{background:rgba(148,163,184,.15);color:#94a3b8}
+.freq-low{background:rgba(71,85,105,.2);color:#64748b}
+.doc-group-title{font-size:13px;font-weight:700;color:#e2e8f0;transition:color .2s}
+.doc-group-toggle{margin-left:auto;font-size:11px;color:#64748b;transition:transform .3s}
+.doc-group-toggle.open{transform:rotate(180deg)}
+.uc-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.uc-card{background:rgba(0,0,0,.2);border:1px solid #334155;border-radius:10px;padding:12px 14px;transition:border-color .2s}
+.uc-card:hover{border-color:#818cf8}
+.uc-card-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.uc-id{font-size:10px;font-weight:700;color:#818cf8;font-family:"SF Mono","Fira Code",monospace;background:rgba(129,140,248,.12);padding:2px 7px;border-radius:5px}
+.uc-name{font-size:12px;font-weight:700;color:#f1f5f9}
+.uc-file{font-size:10px;color:#64748b;margin-bottom:6px;font-family:"SF Mono","Fira Code",monospace}
+.uc-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:640px){.uc-info-grid{grid-template-columns:1fr}}
+.uc-info-block{background:rgba(255,255,255,.03);border-radius:7px;padding:8px 10px}
+.uc-info-label{font-size:9px;font-weight:600;text-transform:uppercase;color:#64748b;margin-bottom:4px;letter-spacing:.4px}
+.uc-info-list{list-style:none;padding:0}
+.uc-info-list li{font-size:11px;color:#cbd5e1;padding:1px 0;line-height:1.5}
+.uc-info-list li::before{content:"·";color:#64748b;margin-right:5px;font-weight:700}
+.tag-e{display:inline-block;font-size:9px;background:rgba(56,189,248,.12);color:#7dd3fc;padding:2px 5px;border-radius:4px;margin:1px 1px;font-weight:600}
+.tag-a{display:inline-block;font-size:9px;background:rgba(34,197,94,.12);color:#86efac;padding:2px 5px;border-radius:4px;margin:1px 1px;font-weight:600}
+.case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:20px}
+.case-card{background:#1e293b;border-radius:10px;padding:12px 14px;border:1px solid #334155}
+.case-card-num{font-size:10px;font-weight:700;color:#818cf8;font-family:monospace}
+.case-card-scene{font-size:12px;font-weight:600;color:#f1f5f9;margin:3px 0}
+.case-card-action{font-size:11px;color:#94a3b8;line-height:1.5}
+.flow-block{background:#1e293b;border-radius:12px;padding:20px;margin-bottom:20px}
+.flow-step{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #334155}
+.flow-step:last-child{border-bottom:none}
+.flow-step-num{flex-shrink:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;background:#334155;color:#94a3b8}
+.flow-step-content{flex:1}
+.flow-step-title{font-size:13px;font-weight:700;color:#f1f5f9;margin-bottom:3px}
+.flow-step-desc{font-size:11px;color:#94a3b8;line-height:1.6}
+.estimate-card{background:#1e293b;border-radius:12px;padding:18px;margin-bottom:14px}
+.estimate-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.estimate-user{font-size:14px;font-weight:700;color:#f1f5f9}
+.estimate-total{font-size:12px;font-weight:700;color:#38bdf8}
+.estimate-bar-row{display:flex;align-items:center;gap:8px;padding:4px 0}
+.estimate-bar-label{font-size:10px;color:#94a3b8;min-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estimate-bar-track{flex:1;height:7px;background:#334155;border-radius:3px;overflow:hidden}
+.estimate-bar-fill{height:100%;border-radius:3px;min-width:2px}
+.estimate-bar-value{font-size:10px;font-weight:600;color:#cbd5e1;min-width:36px;text-align:right}
+.footer{text-align:center;padding:20px 16px;font-size:11px;color:#475569}
+.divider{border:none;border-top:1px solid #334155;margin:36px 0}
+@media(max-width:768px){.hero h1{font-size:22px}.stats-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="hero"><h1>场景 A：关键信息提取与行动</h1>
+<div class="sub">用户用例发散树 · U → D → UC → E + A 完整链路</div>
+<span class="ver">v0.4 · 2026-03-24</span></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="icon">👥</div><div class="num">6</div><div class="lbl">用户角色</div></div>
+<div class="stat-card"><div class="icon">📄</div><div class="num">14</div><div class="lbl">文档类型</div></div>
+<div class="stat-card"><div class="icon">🔗</div><div class="num">40</div><div class="lbl">U×D 组合</div></div>
+<div class="stat-card"><div class="icon">📌</div><div class="num">103</div><div class="lbl">用户用例</div></div>
+<div class="stat-card"><div class="icon">🤖</div><div class="num">14</div><div class="lbl">提取能力</div></div>
+<div class="stat-card"><div class="icon">⚡</div><div class="num">6</div><div class="lbl">行动转化</div></div>
+<div class="stat-card"><div class="icon">⚠️</div><div class="num">14</div><div class="lbl">边界 Case</div></div>
+<div class="stat-card"><div class="icon">📊</div><div class="num">86,400+</div><div class="lbl">数据覆盖</div></div>
+</div>
+<div class="container"><h2 class="section-title">用户角色分布</h2><div class="stats-grid" style="padding:0">
+<div class="stat-card">
+<div class="icon">👨‍👩‍👧</div><div class="num" style="color:#fbbf24">37%</div>
+<div class="lbl">U1 · K12 学生家长</div>
+<div style="font-size:10px;color:#64748b;margin-top:3px">22 个用例</div></div>
+<div class="stat-card">
+<div class="icon">🎓</div><div class="num" style="color:#38bdf8">41%</div>
+<div class="lbl">U2 · 大学生</div>
+<div style="font-size:10px;color:#64748b;margin-top:3px">35 个用例</div></div>
+<div class="stat-card">
+<div class="icon">💼</div><div class="num" style="color:#818cf8">14%</div>
+<div class="lbl">U3 · 企业员工</div>
+<div style="font-size:10px;color:#64748b;margin-top:3px">16 个用例</div></div>
+<div class="stat-card">
+<div class="icon">👩‍🏫</div><div class="num" style="color:#c084fc">8%</div>
+<div class="lbl">U4 · 中小学教师</div>
+<div style="font-size:10px;color:#64748b;margin-top:3px">12 个用例</div></div>
+<div class="stat-card">
+<div class="icon">🏛️</div><div class="num" style="color:#f472b6">4.9%</div>
+<div class="lbl">U5 · 体制内/政务人员</div>
+<div style="font-size:10px;color:#64748b;margin-top:3px">10 个用例</div></div>
+<div class="stat-card">
+<div class="icon">🧑‍💻</div><div class="num" style="color:#34d399">3%</div>
+<div class="lbl">U6 · 职场新人/求职者</div>
+<div style="font-size:10px;color:#64748b;margin-top:3px">8 个用例</div></div>
+</div></div>
+<div class="container" style="padding-top:28px">
+<h2 class="section-title">用户角色索引</h2>
+<table class="data-table"><thead><tr><th>ID</th><th>角色</th><th>典型身份</th><th>占比</th><th>核心诉求</th></tr></thead><tbody>
+<tr><td><span class="uc-id">U1</span></td><td>K12 学生家长</td><td>小学/初中/高中家长</td><td>~37%</td><td>不漏学校通知的关键日期，快速打印回执</td></tr>
+<tr><td><span class="uc-id">U2</span></td><td>大学生</td><td>本科/研究生</td><td>~41%</td><td>考试、竞赛、申报截止不遗漏，一键加日程</td></tr>
+<tr><td><span class="uc-id">U3</span></td><td>企业员工</td><td>公司/事业单位职员</td><td>~14%</td><td>公司通知中的会议、培训、体检快速入日历</td></tr>
+<tr><td><span class="uc-id">U4</span></td><td>中小学教师</td><td>班主任/科任老师</td><td>~8%</td><td>教育局/学校文件的上报截止、会议时间</td></tr>
+<tr><td><span class="uc-id">U5</span></td><td>体制内/政务</td><td>公务员/事业编/国企</td><td>~4.9%</td><td>党建材料截止、政策文件要点、会议纪要</td></tr>
+<tr><td><span class="uc-id">U6</span></td><td>职场新人/求职</td><td>应届生/跳槽者</td><td>~3%</td><td>笔试面试时间、offer 对比、入职材料</td></tr>
+</tbody></table>
+<h2 class="section-title">文档类型索引</h2>
+<table class="data-table"><thead><tr><th>ID</th><th>文档类型</th><th>主力格式</th><th>命中量级</th></tr></thead><tbody>
+<tr><td><span class="uc-id">D1</span></td><td>学校/院系通知</td><td>Word/PDF</td><td>~18,000</td></tr>
+<tr><td><span class="uc-id">D2</span></td><td>活动/竞赛通知</td><td>Word/PDF</td><td>~8,000</td></tr>
+<tr><td><span class="uc-id">D3</span></td><td>行政规章/公告</td><td>PDF/Word</td><td>~6,000</td></tr>
+<tr><td><span class="uc-id">D4</span></td><td>健康/安全通知</td><td>Word</td><td>~3,000</td></tr>
+<tr><td><span class="uc-id">D5</span></td><td>企业内部通知</td><td>PDF</td><td>~4,000</td></tr>
+<tr><td><span class="uc-id">D6</span></td><td>政策/制度文件</td><td>PDF/Word</td><td>~3,000</td></tr>
+<tr><td><span class="uc-id">D7</span></td><td>回执/承诺书</td><td>Word</td><td>~4,000</td></tr>
+<tr><td><span class="uc-id">D8</span></td><td>思政/党建文件</td><td>Word/PDF</td><td>~7,400</td></tr>
+<tr><td><span class="uc-id">D9</span></td><td>表格/统计模板</td><td>Excel/Word</td><td>~13,500</td></tr>
+<tr><td><span class="uc-id">D10</span></td><td>学术论文/毕设</td><td>Word/PDF</td><td>~5,000</td></tr>
+<tr><td><span class="uc-id">D11</span></td><td>教案/课件</td><td>PPT/Word</td><td>~6,000</td></tr>
+<tr><td><span class="uc-id">D12</span></td><td>求职/简历材料</td><td>Word/PDF</td><td>~3,500</td></tr>
+<tr><td><span class="uc-id">D13</span></td><td>财务/报销单据</td><td>Excel/PDF</td><td>~3,000</td></tr>
+<tr><td><span class="uc-id">D14</span></td><td>项目/策划方案</td><td>Word/PPT</td><td>~4,500</td></tr>
+</tbody></table>
+<h2 class="section-title">提取能力索引 (E)</h2>
+<table class="data-table"><thead><tr><th>ID</th><th>能力</th><th>说明</th><th>优先级</th></tr></thead><tbody>
+<tr><td><span class="tag-e">E1</span></td><td>日期实体识别</td><td>多种日期格式</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-e">E2</span></td><td>日期语义分类</td><td>区分截止/活动/预约</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-e">E3</span></td><td>时间窗口解析</td><td>识别起止日期对</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-e">E4</span></td><td>相对日期推算</td><td>「本周五」→绝对日期</td><td><span class="badge badge-blue">P1</span></td></tr>
+<tr><td><span class="tag-e">E5</span></td><td>地点实体识别</td><td>地址、楼栋、房间号</td><td><span class="badge badge-blue">P1</span></td></tr>
+<tr><td><span class="tag-e">E6</span></td><td>费用/金额提取</td><td>金额+单位</td><td><span class="badge badge-blue">P1</span></td></tr>
+<tr><td><span class="tag-e">E7</span></td><td>材料清单提取</td><td>聚合散布的需准备材料</td><td><span class="badge badge-blue">P1</span></td></tr>
+<tr><td><span class="tag-e">E8</span></td><td>联系方式提取</td><td>电话、邮箱</td><td><span class="badge badge-purple">P2</span></td></tr>
+<tr><td><span class="tag-e">E9</span></td><td>适用条件识别</td><td>适用对象/参加条件</td><td><span class="badge badge-purple">P2</span></td></tr>
+<tr><td><span class="tag-e">E10</span></td><td>打印需求识别</td><td>是否需打印/规格</td><td><span class="badge badge-blue">P1</span></td></tr>
+<tr><td><span class="tag-e">E11</span></td><td>签名栏定位</td><td>签名区域位置</td><td><span class="badge badge-purple">P2</span></td></tr>
+<tr><td><span class="tag-e">E12</span></td><td>原文溯源定位</td><td>关联原文页码/段落</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-e">E13</span></td><td>表格结构解析</td><td>行列关系与字段含义</td><td><span class="badge badge-blue">P1</span></td></tr>
+<tr><td><span class="tag-e">E14</span></td><td>多文件关联</td><td>附件/模板依赖关系</td><td><span class="badge badge-purple">P2</span></td></tr>
+</tbody></table>
+<h2 class="section-title">行动转化索引 (A)</h2>
+<table class="data-table"><thead><tr><th>ID</th><th>行动</th><th>输入</th><th>输出</th><th>优先级</th></tr></thead><tbody>
+<tr><td><span class="tag-a">A1</span></td><td>写入系统日历</td><td>日期+标签+提前提醒</td><td>日历事件</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-a">A2</span></td><td>生成摘要卡片</td><td>关键信息集合</td><td>结构化要素卡片</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-a">A3</span></td><td>一键打印</td><td>文件+打印规格</td><td>系统打印/三方App</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-a">A4</span></td><td>材料 checklist</td><td>材料清单数组</td><td>可勾选 checklist</td><td><span class="badge badge-blue">P1</span></td></tr>
+<tr><td><span class="tag-a">A5</span></td><td>原文高亮</td><td>信息位置坐标</td><td>预览中高亮</td><td><span class="badge badge-amber">P0</span></td></tr>
+<tr><td><span class="tag-a">A6</span></td><td>一键填表</td><td>表格字段+历史数据</td><td>自动填充表格</td><td><span class="badge badge-blue">P1</span></td></tr>
+</tbody></table>
+</div>
+<div class="container" style="padding-top:28px">
+<h2 class="section-title">U × D 覆盖矩阵</h2>
+<p class="section-sub">★★ 高频 · ★ 中频 · ○ 低频 · — 极少</p>
+<div style="overflow-x:auto"><table class="data-table matrix-table"><thead><tr>
+<th></th>
+<th>D1 学校</th>
+<th>D2 竞赛</th>
+<th>D3 行政</th>
+<th>D4 健康</th>
+<th>D5 企业</th>
+<th>D6 政策</th>
+<th>D7 回执</th>
+<th>D8 党建</th>
+<th>D9 表格</th>
+<th>D10 学术</th>
+<th>D11 教案</th>
+<th>D12 求职</th>
+<th>D13 财务</th>
+<th>D14 策划</th>
+</tr></thead><tbody>
+<tr><td>U1 家长</td>
+<td class="star-high">★★</td>
+<td class="star-mid">★</td>
+<td class="star-low">○</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-high">★★</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+</tr>
+<tr><td>U2 大学生</td>
+<td class="star-high">★★</td>
+<td class="star-high">★★</td>
+<td class="star-mid">★</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-low">○</td>
+<td class="star-high">★★</td>
+<td class="star-mid">★</td>
+<td class="star-high">★★</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+</tr>
+<tr><td>U3 员工</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-low">○</td>
+<td class="star-none">—</td>
+<td class="star-high">★★</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-low">○</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-high">★★</td>
+<td class="star-high">★★</td>
+</tr>
+<tr><td>U4 教师</td>
+<td class="star-high">★★</td>
+<td class="star-mid">★</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-low">○</td>
+<td class="star-mid">★</td>
+<td class="star-high">★★</td>
+<td class="star-none">—</td>
+<td class="star-high">★★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+</tr>
+<tr><td>U5 政务</td>
+<td class="star-none">—</td>
+<td class="star-low">○</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-high">★★</td>
+<td class="star-none">—</td>
+<td class="star-high">★★</td>
+<td class="star-high">★★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-mid">★</td>
+</tr>
+<tr><td>U6 求职</td>
+<td class="star-none">—</td>
+<td class="star-low">○</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-mid">★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+<td class="star-high">★★</td>
+<td class="star-none">—</td>
+<td class="star-none">—</td>
+</tr>
+</tbody></table></div>
+</div>
+<div class="container" style="padding-top:20px">
+<hr class="divider">
+<div class="user-card">
+<div class="user-card-header"><div class="user-card-title"><span class="user-card-icon">👨‍👩‍👧</span>
+<span class="user-card-name">U1 — K12 学生家长（~37%）</span></div>
+<div style="display:flex;gap:6px"><span class="badge badge-amber">22 UC</span></div></div>
+<div class="user-card-pain"><b>核心痛点：</b>每天群里收到各种学校通知 PDF/Word，看不完也记不住，总怕漏掉截止日期和需要打印的回执。</div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D1 · 学校/院系通知（6 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D1-01</span><span class="uc-name">中小学考试/测评报名通知</span></div>
+<div class="uc-file">📄 关于组织2026年春季学期期中考试的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>考试日期和科目安排</li>
+<li>考试地点</li>
+<li>需携带物品</li>
+<li>家长配合事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（考试日）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（物品 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D1-02</span><span class="uc-name">缴费/代收通知</span></div>
+<div class="uc-file">📄 关于收缴2026年春季学期校服费用的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>缴费截止日期</li>
+<li>金额</li>
+<li>缴费方式</li>
+<li>缴费对象</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（金额+方式摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D1-03</span><span class="uc-name">家长会/开放日通知</span></div>
+<div class="uc-file">📄 关于召开2026年春季学期期中家长会的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>家长会日期时间</li>
+<li>地点</li>
+<li>议程</li>
+<li>需携带物品</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（家长会日）</span>
+<span class="tag-a">生成摘要卡片（议程摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D1-04</span><span class="uc-name">课后托管/延时服务通知</span></div>
+<div class="uc-file">📄 关于2026年春季学期课后延时服务报名的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>服务时间段</li>
+<li>收费标准</li>
+<li>报名方式</li>
+<li>课程安排</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止）</span>
+<span class="tag-a">生成摘要卡片（时间+费用摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D1-05</span><span class="uc-name">分班/升学/转学通知</span></div>
+<div class="uc-file">📄 关于2026年秋季小升初招生工作安排的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名时间窗口</li>
+<li>所需材料</li>
+<li>面谈时间</li>
+<li>录取公布日</li>
+<li>适用条件</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（多节点）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D1-06</span><span class="uc-name">成绩/期末报告发放通知</span></div>
+<div class="uc-file">📄 关于发放2025-2026学年第一学期成绩报告单的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>领取日期时间</li>
+<li>领取地点</li>
+<li>需携带证件</li>
+<li>是否需家长本人到场</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（领取日）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D2 · 活动/竞赛通知（3 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D2-01</span><span class="uc-name">校外研学/春秋游通知</span></div>
+<div class="uc-file">📄 关于组织三年级学生开展春季研学活动的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>活动日期</li>
+<li>集合时间地点</li>
+<li>费用</li>
+<li>需准备物品</li>
+<li>注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（活动日）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（物品 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D2-02</span><span class="uc-name">兴趣班/社团招生通知</span></div>
+<div class="uc-file">📄 2026年春季学期少年宫兴趣班招生简章.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名时间窗口</li>
+<li>课程列表</li>
+<li>收费标准</li>
+<li>名额限制</li>
+<li>报名方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止）</span>
+<span class="tag-a">生成摘要卡片（课程+费用摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D2-03</span><span class="uc-name">亲子活动/运动会通知</span></div>
+<div class="uc-file">📄 关于举办2026年春季亲子运动会的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>活动日期时间</li>
+<li>集合地点</li>
+<li>参赛项目</li>
+<li>家长准备物品</li>
+<li>备选方案</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（活动日）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（物品 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D4 · 健康/安全通知（3 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D4-01</span><span class="uc-name">儿童疫苗/体检通知</span></div>
+<div class="uc-file">📄 关于开展2026年春季学期学生体检的通知.doc</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>体检日期</li>
+<li>地点</li>
+<li>注意事项（空腹等）</li>
+<li>适用年级</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（体检日）</span>
+<span class="tag-a">生成摘要卡片（注意事项摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D4-02</span><span class="uc-name">传染病预防/停课通知</span></div>
+<div class="uc-file">📄 关于加强春季传染病防控的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>防控时间段</li>
+<li>家长配合事项</li>
+<li>应急联系方式</li>
+<li>停课条件</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">生成摘要卡片（防控要点摘要）</span>
+<span class="tag-a">材料 checklist（配合事项 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D4-03</span><span class="uc-name">视力/口腔/体测通知</span></div>
+<div class="uc-file">📄 关于开展2026年春季学期学生视力筛查的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>筛查日期（分批）</li>
+<li>地点</li>
+<li>配合事项</li>
+<li>结果反馈方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（筛查日）</span>
+<span class="tag-a">生成摘要卡片（注意事项摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D6 · 政策/制度文件（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D6-01</span><span class="uc-name">放假/调课通知</span></div>
+<div class="uc-file">📄 关于2026年五一放假安排的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>放假起止日期</li>
+<li>返校日期</li>
+<li>补课安排</li>
+<li>托管信息</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">相对日期推算</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（放假+返校+补课日）</span>
+<span class="tag-a">生成摘要卡片（时间轴卡片）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D6-02</span><span class="uc-name">学区/招生政策发布</span></div>
+<div class="uc-file">📄 XX区2026年义务教育阶段招生入学工作实施方案.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>时间节点链</li>
+<li>入学条件</li>
+<li>证明材料</li>
+<li>学区划分变化</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（多节点）</span>
+<span class="tag-a">生成摘要卡片（政策要点）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D7 · 回执/承诺书（4 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D7-01</span><span class="uc-name">安全承诺书打印签署</span></div>
+<div class="uc-file">📄 防溺水安全承诺书.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>签署截止日期</li>
+<li>需签署人</li>
+<li>签名栏位置</li>
+<li>打印规格</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">相对日期推算</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键打印</span>
+<span class="tag-a">写入系统日历（交回截止日）</span>
+<span class="tag-a">原文高亮（高亮签名栏）</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D7-02</span><span class="uc-name">家长回执/同意书</span></div>
+<div class="uc-file">📄 XX小学研学活动家长知情同意书.doc</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>交回截止</li>
+<li>活动时间地点</li>
+<li>费用</li>
+<li>需填写内容</li>
+<li>打印份数</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">相对日期推算</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键打印</span>
+<span class="tag-a">写入系统日历</span>
+<span class="tag-a">生成摘要卡片（活动摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D7-03</span><span class="uc-name">成绩回执/通知书签收</span></div>
+<div class="uc-file">📄 2025-2026学年第一学期期末成绩通知书回执.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>交回截止</li>
+<li>签名栏</li>
+<li>打印规格</li>
+<li>是否需填假期联系方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">相对日期推算</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键打印</span>
+<span class="tag-a">写入系统日历（交回截止日）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D7-04</span><span class="uc-name">午餐/校车/保险确认回执</span></div>
+<div class="uc-file">📄 2026年春季学期学生午餐服务确认回执.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>确认截止</li>
+<li>服务内容和收费</li>
+<li>需勾选选项</li>
+<li>签名栏</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">相对日期推算</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键打印</span>
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（费用摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D9 · 表格/统计模板（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D9-01</span><span class="uc-name">学生信息采集表</span></div>
+<div class="uc-file">📄 2026年秋季新生入学信息采集表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>需填字段</li>
+<li>提交截止</li>
+<li>填写规范</li>
+<li>提交方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">一键填表（自动填充历史信息）</span>
+<span class="tag-a">生成摘要卡片</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D9-02</span><span class="uc-name">课后服务/午餐选择表</span></div>
+<div class="uc-file">📄 XX小学2026年春季课后延时服务意愿征集表.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>填写截止</li>
+<li>可选项目</li>
+<li>费用</li>
+<li>签名确认栏</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">一键打印（打印签署）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-low">○</span>
+<span class="doc-group-title">D3 · 行政规章/公告（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D3-01</span><span class="uc-name">校园安全/接送管理规定</span></div>
+<div class="uc-file">📄 关于加强2026年春季学期校园出入管理的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>新规生效日期</li>
+<li>接送时间段变更</li>
+<li>出入证办理要求</li>
+<li>注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（生效日）</span>
+<span class="tag-a">生成摘要卡片（规定要点摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U1D3-02</span><span class="uc-name">减负/教育政策解读</span></div>
+<div class="uc-file">📄 关于落实&quot;双减&quot;政策进一步规范校外培训机构的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>政策生效日期</li>
+<li>核心要求</li>
+<li>对家长影响点</li>
+<li>投诉举报渠道</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（生效日）</span>
+<span class="tag-a">生成摘要卡片（政策要点摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+</div></div>
+<div class="container" style="padding-top:20px">
+<hr class="divider">
+<div class="user-card">
+<div class="user-card-header"><div class="user-card-title"><span class="user-card-icon">🎓</span>
+<span class="user-card-name">U2 — 大学生（~41%）</span></div>
+<div style="display:flex;gap:6px"><span class="badge badge-amber">35 UC</span></div></div>
+<div class="user-card-pain"><b>核心痛点：</b>学校通知散落在各种群和公众号，报名截止日常常错过，申报材料不知道要准备啥。</div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D1 · 学校/院系通知（9 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-01</span><span class="uc-name">考试报名截止</span></div>
+<div class="uc-file">📄 关于2026年上半年全国大学英语四、六级考试报名的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>考试时间</li>
+<li>报名入口</li>
+<li>报名费</li>
+<li>适用对象</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日前1天）</span>
+<span class="tag-a">生成摘要卡片（截止+费用+入口摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-02</span><span class="uc-name">项目/创新创业申报</span></div>
+<div class="uc-file">📄 关于开展2026年度大学生创新创业训练计划项目申报的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>多级截止节点</li>
+<li>申报条件</li>
+<li>材料清单</li>
+<li>提交方式</li>
+<li>资助金额</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（多截止节点）</span>
+<span class="tag-a">生成摘要卡片（条件+金额摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-03</span><span class="uc-name">奖学金/评优通知</span></div>
+<div class="uc-file">📄 关于评选2025-2026学年度国家奖学金的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>截止日期</li>
+<li>评选条件</li>
+<li>材料清单</li>
+<li>奖金金额</li>
+<li>名额</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（条件+金额摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-04</span><span class="uc-name">选课/退课/补选通知</span></div>
+<div class="uc-file">📄 关于2026年春季学期第二轮选课的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>选课时间窗口（各轮次）</li>
+<li>退课截止</li>
+<li>系统入口</li>
+<li>选课规则</li>
+<li>特殊限制</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（各轮次窗口）</span>
+<span class="tag-a">生成摘要卡片（规则摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-05</span><span class="uc-name">补考/重修报名通知</span></div>
+<div class="uc-file">📄 关于2025-2026学年第二学期补考安排的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>补考时间段</li>
+<li>报名方式</li>
+<li>适用对象</li>
+<li>费用</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止+补考时间）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-06</span><span class="uc-name">实习/实训通知</span></div>
+<div class="uc-file">📄 关于2026届本科生毕业实习工作安排的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>对接截止</li>
+<li>实习时间段</li>
+<li>实习单位列表</li>
+<li>需提交材料</li>
+<li>报告要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（多节点）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-07</span><span class="uc-name">转专业申请通知</span></div>
+<div class="uc-file">📄 关于2026年本科生转专业工作的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>申请时间窗口</li>
+<li>面试时间</li>
+<li>申请条件</li>
+<li>材料</li>
+<li>各专业名额</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（申请截止+面试）</span>
+<span class="tag-a">生成摘要卡片（条件+名额摘要）</span>
+<span class="tag-a">材料 checklist</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-08</span><span class="uc-name">综测/学分认定通知</span></div>
+<div class="uc-file">📄 关于开展2025-2026学年综合素质测评的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>材料提交截止</li>
+<li>加分类别</li>
+<li>证明要求</li>
+<li>公示时间</li>
+<li>申诉渠道</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止+公示日）</span>
+<span class="tag-a">生成摘要卡片（加分规则摘要）</span>
+<span class="tag-a">材料 checklist（证明 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D1-09</span><span class="uc-name">助学金/困难认定通知</span></div>
+<div class="uc-file">📄 关于做好2026年家庭经济困难学生认定工作的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>申请截止</li>
+<li>认定条件</li>
+<li>需提交材料</li>
+<li>资助金额</li>
+<li>流程</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（条件+金额摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D2 · 活动/竞赛通知（6 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D2-01</span><span class="uc-name">校内体育/文艺活动</span></div>
+<div class="uc-file">📄 关于举办第二届乒乓球联赛的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>活动时间</li>
+<li>地点</li>
+<li>报名截止</li>
+<li>参赛要求</li>
+<li>联系方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（活动+报名截止）</span>
+<span class="tag-a">生成摘要卡片（地点+人数摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D2-02</span><span class="uc-name">学术竞赛/科创大赛</span></div>
+<div class="uc-file">📄 关于组织参加2026年&quot;挑战杯&quot;大学生课外学术科技作品竞赛的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>多轮截止节点</li>
+<li>参赛条件</li>
+<li>作品要求</li>
+<li>材料清单</li>
+<li>指导老师要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（多轮节点）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D2-03</span><span class="uc-name">志愿者/社会实践招募</span></div>
+<div class="uc-file">📄 关于招募2026年暑期&quot;三下乡&quot;社会实践志愿者的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>实践时间段</li>
+<li>实践地点</li>
+<li>条件</li>
+<li>可认定学时</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止+实践时间）</span>
+<span class="tag-a">生成摘要卡片（地点+学分摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D2-04</span><span class="uc-name">讲座/学术报告</span></div>
+<div class="uc-file">📄 关于举办&quot;前沿科技&quot;系列学术讲座（第5期）的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>讲座时间</li>
+<li>地点</li>
+<li>线上链接</li>
+<li>主讲人</li>
+<li>是否计学时</li>
+<li>预约方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（讲座时间）</span>
+<span class="tag-a">生成摘要卡片（主讲人+主题摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D2-05</span><span class="uc-name">数学建模/程序设计竞赛</span></div>
+<div class="uc-file">📄 关于组织参加2026年全国大学生数学建模竞赛的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>校内选拔时间</li>
+<li>正式比赛时间</li>
+<li>组队要求</li>
+<li>培训安排</li>
+<li>报名条件和费用</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（选拔+比赛+培训多节点）</span>
+<span class="tag-a">生成摘要卡片（组队+时间线摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D2-06</span><span class="uc-name">社团纳新/换届通知</span></div>
+<div class="uc-file">📄 XX大学学生会2026年秋季纳新通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>面试时间地点</li>
+<li>招新部门和名额</li>
+<li>报名方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止+面试）</span>
+<span class="tag-a">生成摘要卡片（部门+名额摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D3 · 行政规章/公告（4 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D3-01</span><span class="uc-name">行政事务办理</span></div>
+<div class="uc-file">📄 关于2026届毕业生档案转递工作的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>办理截止</li>
+<li>办理对象</li>
+<li>所需材料</li>
+<li>办理地点</li>
+<li>注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">一键打印</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D3-02</span><span class="uc-name">毕业/论文节点通知</span></div>
+<div class="uc-file">📄 关于2026届本科毕业论文工作安排的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>多关键节点（选题→开题→中期→终稿→答辩）</li>
+<li>格式要求</li>
+<li>提交方式</li>
+<li>查重要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（5+节点）</span>
+<span class="tag-a">生成摘要卡片（时间线摘要）</span>
+<span class="tag-a">材料 checklist（各阶段 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D3-03</span><span class="uc-name">宿舍/住宿管理通知</span></div>
+<div class="uc-file">📄 关于2026年暑假宿舍管理安排的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>离校截止</li>
+<li>留校申请截止</li>
+<li>需办手续</li>
+<li>封闭时间</li>
+<li>注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（离校+留校截止）</span>
+<span class="tag-a">生成摘要卡片（时间+注意事项摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D3-04</span><span class="uc-name">学籍异动/休学复学</span></div>
+<div class="uc-file">📄 关于办理2026年春季学期学籍异动手续的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>办理时间窗口</li>
+<li>适用情形</li>
+<li>所需材料</li>
+<li>办理流程</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（办理窗口）</span>
+<span class="tag-a">生成摘要卡片（流程摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D4 · 健康/安全通知（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D4-01</span><span class="uc-name">疫苗预约接种</span></div>
+<div class="uc-file">📄 关于2026年九价HPV宫颈癌疫苗预约接种的通知.doc</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>预约时间窗口</li>
+<li>接种时间</li>
+<li>地点</li>
+<li>适用条件</li>
+<li>预约方式</li>
+<li>费用</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（预约+接种日）</span>
+<span class="tag-a">生成摘要卡片（费用+条件+地点摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D4-02</span><span class="uc-name">心理健康筛查/讲座</span></div>
+<div class="uc-file">📄 关于开展2026年春季学期心理健康普查的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>普查时间窗口</li>
+<li>填写平台</li>
+<li>适用对象</li>
+<li>未完成后果</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（入口+注意事项摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D6 · 政策/制度文件（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D6-01</span><span class="uc-name">放假/返校安排</span></div>
+<div class="uc-file">📄 关于调整2026年寒假放假时间的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>放假起止</li>
+<li>返校日期</li>
+<li>补课安排</li>
+<li>宿舍注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">相对日期推算</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（放假+返校+补课）</span>
+<span class="tag-a">生成摘要卡片（时间轴卡片）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-low">○</span>
+<span class="doc-group-title">D7 · 回执/承诺书（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D7-01</span><span class="uc-name">安全责任书签署</span></div>
+<div class="uc-file">📄 XX大学学生安全责任承诺书.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>签署截止</li>
+<li>签名栏位置</li>
+<li>提交方式</li>
+<li>打印规格</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">相对日期推算</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键打印</span>
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D8 · 思政/党建文件（3 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D8-01</span><span class="uc-name">入党/转正申请节点</span></div>
+<div class="uc-file">📄 关于做好2026年上半年发展党员工作的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>推优截止</li>
+<li>培训时间</li>
+<li>需提交材料</li>
+<li>各阶段节点</li>
+<li>条件</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（多节点）</span>
+<span class="tag-a">生成摘要卡片（流程时间线摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D8-02</span><span class="uc-name">思政学习/党课通知</span></div>
+<div class="uc-file">📄 关于开展2026年春季学期入党积极分子培训班的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>培训时间段</li>
+<li>地点</li>
+<li>考勤要求</li>
+<li>结业考核</li>
+<li>学时要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（培训+考核时间）</span>
+<span class="tag-a">生成摘要卡片（地点+要求摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D8-03</span><span class="uc-name">团日活动/志愿服务通知</span></div>
+<div class="uc-file">📄 关于开展&quot;学雷锋&quot;主题团日活动的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>活动时间</li>
+<li>地点</li>
+<li>参加对象</li>
+<li>活动形式</li>
+<li>总结提交截止</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（活动+总结截止）</span>
+<span class="tag-a">生成摘要卡片（形式+要求摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D9 · 表格/统计模板（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D9-01</span><span class="uc-name">综测评分/学分认定表</span></div>
+<div class="uc-file">📄 2025-2026学年综合素质测评加分申报表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>提交截止</li>
+<li>加分类别和分值</li>
+<li>需附证明材料</li>
+<li>填写规范</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">材料 checklist（证明 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D9-02</span><span class="uc-name">请假/销假审批表</span></div>
+<div class="uc-file">📄 XX大学学生请假审批表.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>必填字段</li>
+<li>审批流程</li>
+<li>销假时限</li>
+<li>打印签字要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">一键打印（打印）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D10 · 学术论文/毕设（3 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D10-01</span><span class="uc-name">毕业设计任务书</span></div>
+<div class="uc-file">📄 XX大学本科毕业设计（论文）任务书模板.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>各阶段截止</li>
+<li>设计要求</li>
+<li>主要参考文献</li>
+<li>指导教师</li>
+<li>预期成果</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（各阶段节点）</span>
+<span class="tag-a">生成摘要卡片（任务摘要）</span>
+<span class="tag-a">材料 checklist（各阶段 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D10-02</span><span class="uc-name">论文格式/查重要求</span></div>
+<div class="uc-file">📄 XX大学本科毕业论文撰写规范.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>格式要求</li>
+<li>查重率要求</li>
+<li>提交截止</li>
+<li>提交方式</li>
+<li>装订规格</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（提交截止）</span>
+<span class="tag-a">生成摘要卡片（格式规范摘要）</span>
+<span class="tag-a">材料 checklist（格式 checklist）</span>
+<span class="tag-a">一键打印（打印装订）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D10-03</span><span class="uc-name">开题/中期/答辩安排</span></div>
+<div class="uc-file">📄 关于2026届本科生毕业论文中期检查安排的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>检查时间</li>
+<li>地点</li>
+<li>需准备材料</li>
+<li>评分标准</li>
+<li>未通过处理</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（检查时间）</span>
+<span class="tag-a">生成摘要卡片（要求摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D12 · 求职/简历材料（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D12-01</span><span class="uc-name">校园招聘/宣讲会通知</span></div>
+<div class="uc-file">📄 XX公司2026届校园招聘宣讲会通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>宣讲时间</li>
+<li>地点</li>
+<li>招聘岗位</li>
+<li>网申截止</li>
+<li>薪资范围</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（宣讲+网申截止）</span>
+<span class="tag-a">生成摘要卡片（岗位+薪资摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D12-02</span><span class="uc-name">考研/考公时间节点</span></div>
+<div class="uc-file">📄 2026年全国硕士研究生招生考试报名公告.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名时间窗口</li>
+<li>确认时间</li>
+<li>考试时间</li>
+<li>准考证打印时间</li>
+<li>条件</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名+确认+考试+打印 4 节点）</span>
+<span class="tag-a">生成摘要卡片（时间线摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D14 · 项目/策划方案（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D14-01</span><span class="uc-name">大创/课题项目申报书</span></div>
+<div class="uc-file">📄 2026年度大学生创新创业训练计划项目申报书模板.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>提交截止</li>
+<li>必填字段</li>
+<li>预算科目规范</li>
+<li>指导教师签字要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">材料 checklist（必填项 checklist）</span>
+<span class="tag-a">一键打印（打印签字）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U2D8-04</span><span class="uc-name">青年大学习/团课通知</span></div>
+<div class="uc-file">📄 关于组织开展2026年春季学期&quot;青年大学习&quot;网上主题团课的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>学习时间段</li>
+<li>平台入口</li>
+<li>截图截止</li>
+<li>未完成后果（综测扣分）</li>
+<li>覆盖范围</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（学习+截图截止）</span>
+<span class="tag-a">生成摘要卡片（平台入口+后果摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+</div></div>
+<div class="container" style="padding-top:20px">
+<hr class="divider">
+<div class="user-card">
+<div class="user-card-header"><div class="user-card-title"><span class="user-card-icon">💼</span>
+<span class="user-card-name">U3 — 企业员工（~14%）</span></div>
+<div style="display:flex;gap:6px"><span class="badge badge-amber">16 UC</span></div></div>
+<div class="user-card-pain"><b>核心痛点：</b>公司通知 PDF 丢在工作群里，会议时间、培训安排、体检截止记不住。</div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D5 · 企业内部通知（6 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D5-01</span><span class="uc-name">年度体检安排</span></div>
+<div class="uc-file">📄 关于2026年度员工体检安排的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>体检时间段</li>
+<li>机构地点</li>
+<li>预约方式</li>
+<li>注意事项</li>
+<li>适用范围</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（体检窗口+截止日）</span>
+<span class="tag-a">生成摘要卡片（地点+注意事项摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D5-02</span><span class="uc-name">培训/考试通知</span></div>
+<div class="uc-file">📄 关于开展2026年安全生产知识培训的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>培训时间</li>
+<li>地点</li>
+<li>链接</li>
+<li>考试时间</li>
+<li>参加对象</li>
+<li>未通过后果</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（培训日+考试日）</span>
+<span class="tag-a">生成摘要卡片（地点摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D5-03</span><span class="uc-name">会议/团建通知</span></div>
+<div class="uc-file">📄 关于召开2026年Q2部门全员会议的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>会议时间</li>
+<li>地点</li>
+<li>会议号</li>
+<li>议程</li>
+<li>需准备材料</li>
+<li>参会范围</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（会议时间）</span>
+<span class="tag-a">生成摘要卡片（议程摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D5-04</span><span class="uc-name">差旅/报销制度通知</span></div>
+<div class="uc-file">📄 关于调整2026年差旅费报销标准的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>新标准生效日期</li>
+<li>各级别报销标准</li>
+<li>流程变更</li>
+<li>过渡安排</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（生效日）</span>
+<span class="tag-a">生成摘要卡片（标准摘要表格）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D5-05</span><span class="uc-name">人事/组织架构调整通知</span></div>
+<div class="uc-file">📄 关于公司组织架构调整的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>生效日期</li>
+<li>调整内容</li>
+<li>涉及部门</li>
+<li>过渡安排</li>
+<li>对接人</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（生效日）</span>
+<span class="tag-a">生成摘要卡片（调整要点摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D5-06</span><span class="uc-name">招聘/面试安排通知</span></div>
+<div class="uc-file">📄 关于2026年春季校园招聘面试安排的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>面试时间段</li>
+<li>地点</li>
+<li>链接</li>
+<li>面试官安排</li>
+<li>候选人名单</li>
+<li>注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（面试时间段）</span>
+<span class="tag-a">生成摘要卡片（面试安排摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D2 · 活动通知（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D2-01</span><span class="uc-name">公司内部活动/竞赛</span></div>
+<div class="uc-file">📄 关于举办2026年公司篮球赛的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>比赛时间</li>
+<li>地点</li>
+<li>参赛要求</li>
+<li>联系人</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止+比赛时间）</span>
+<span class="tag-a">生成摘要卡片（地点+要求摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D6 · 政策/制度文件（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D6-01</span><span class="uc-name">考勤/假期制度调整</span></div>
+<div class="uc-file">📄 关于调整2026年弹性工作制实施细则的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>新制度生效日期</li>
+<li>核心工作时段</li>
+<li>打卡规则</li>
+<li>假期额度</li>
+<li>适用范围</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（生效日）</span>
+<span class="tag-a">生成摘要卡片（制度要点摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D6-02</span><span class="uc-name">薪酬/福利政策调整</span></div>
+<div class="uc-file">📄 关于调整2026年员工补充医疗保险方案的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>生效日期</li>
+<li>保障范围变化</li>
+<li>理赔流程</li>
+<li>参保条件</li>
+<li>咨询渠道</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（生效日）</span>
+<span class="tag-a">生成摘要卡片（保障+流程摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D9 · 表格/统计模板（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D9-01</span><span class="uc-name">报销/费用审批单</span></div>
+<div class="uc-file">📄 差旅费用报销单.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>必填字段</li>
+<li>报销标准</li>
+<li>审批流程</li>
+<li>附件要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键填表（自动填充差旅信息）</span>
+<span class="tag-a">材料 checklist（附件 checklist）</span>
+<span class="tag-a">生成摘要卡片（标准摘要）</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D9-02</span><span class="uc-name">绩效考核/自评表</span></div>
+<div class="uc-file">📄 2026年Q1绩效考核自评表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>填写截止</li>
+<li>考核维度和权重</li>
+<li>评分标准</li>
+<li>自评要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（考核维度摘要）</span>
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D13 · 财务/报销单据（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D13-01</span><span class="uc-name">费用报销单据</span></div>
+<div class="uc-file">📄 XX公司差旅费报销申请表.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报销金额</li>
+<li>费用明细</li>
+<li>审批人</li>
+<li>提交截止</li>
+<li>附件要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（提交截止）</span>
+<span class="tag-a">生成摘要卡片（费用明细摘要）</span>
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D13-02</span><span class="uc-name">预算/采购审批单</span></div>
+<div class="uc-file">📄 2026年Q2部门预算审批表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>提交截止</li>
+<li>预算科目</li>
+<li>审批流程</li>
+<li>金额限制</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（预算科目摘要）</span>
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D14 · 项目/策划方案（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D14-01</span><span class="uc-name">项目立项/汇报文档</span></div>
+<div class="uc-file">📄 XX项目2026年Q2立项报告.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>关键里程碑</li>
+<li>项目目标</li>
+<li>资源需求</li>
+<li>风险项</li>
+<li>审批截止</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（里程碑节点）</span>
+<span class="tag-a">生成摘要卡片（目标+资源摘要）</span>
+<span class="tag-a">材料 checklist（待办 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D14-02</span><span class="uc-name">述职/总结报告</span></div>
+<div class="uc-file">📄 2025年度个人述职报告模板.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>提交截止</li>
+<li>必填模块</li>
+<li>字数要求</li>
+<li>提交方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（模块要求摘要）</span>
+<span class="tag-a">一键填表（自动填充业绩数据）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-low">○</span>
+<span class="doc-group-title">D8 · 思政/党建文件（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U3D8-01</span><span class="uc-name">企业党建/工会活动通知</span></div>
+<div class="uc-file">📄 关于开展2026年&quot;七一&quot;主题党日活动暨工会文体活动的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>活动时间</li>
+<li>地点</li>
+<li>参加对象</li>
+<li>活动流程</li>
+<li>需提交材料</li>
+<li>着装要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（活动时间）</span>
+<span class="tag-a">生成摘要卡片（流程+着装摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+</div></div>
+<div class="container" style="padding-top:20px">
+<hr class="divider">
+<div class="user-card">
+<div class="user-card-header"><div class="user-card-title"><span class="user-card-icon">👩‍🏫</span>
+<span class="user-card-name">U4 — 中小学教师（~8%）</span></div>
+<div style="display:flex;gap:6px"><span class="badge badge-amber">12 UC</span></div></div>
+<div class="user-card-pain"><b>核心痛点：</b>教育局/学校文件多、截止日紧，经常需要上报材料，怕漏掉节点。</div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D1 · 学校/院系通知（4 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D1-01</span><span class="uc-name">教学检查/评估通知</span></div>
+<div class="uc-file">📄 关于开展2026年春季学期教学常规检查的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>检查日期</li>
+<li>检查范围</li>
+<li>需准备材料</li>
+<li>提交截止</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（检查日+材料截止）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D1-02</span><span class="uc-name">教师培训/继续教育</span></div>
+<div class="uc-file">📄 关于组织2026年暑期教师专业发展培训的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>培训时间段</li>
+<li>地点</li>
+<li>平台</li>
+<li>学分要求</li>
+<li>费用</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止+培训时间）</span>
+<span class="tag-a">生成摘要卡片（地点+学分+费用摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D1-03</span><span class="uc-name">教研活动/公开课安排</span></div>
+<div class="uc-file">📄 关于开展2026年春季学期校级公开课活动的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>公开课时间</li>
+<li>地点</li>
+<li>参与范围</li>
+<li>听课记录模板</li>
+<li>评课安排</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（公开课+评课时间）</span>
+<span class="tag-a">生成摘要卡片（安排摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D1-04</span><span class="uc-name">职称评审/考核通知</span></div>
+<div class="uc-file">📄 关于开展2026年度教师职称评审工作的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>申报截止</li>
+<li>评审条件</li>
+<li>材料清单</li>
+<li>评审流程</li>
+<li>各级名额</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（条件+名额摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D2 · 活动/竞赛通知（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D2-01</span><span class="uc-name">教师技能竞赛/说课比赛</span></div>
+<div class="uc-file">📄 关于举办2026年区级青年教师教学技能大赛的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报名截止</li>
+<li>比赛时间地点</li>
+<li>形式</li>
+<li>参赛条件</li>
+<li>材料准备</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报名截止+比赛时间）</span>
+<span class="tag-a">生成摘要卡片（形式+要求摘要）</span>
+<span class="tag-a">材料 checklist</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D3 · 行政规章/公告（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D3-01</span><span class="uc-name">数据上报/统计通知</span></div>
+<div class="uc-file">📄 关于报送2026年春季学期学生信息统计表的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>上报截止</li>
+<li>上报内容</li>
+<li>模板</li>
+<li>提交方式</li>
+<li>填报要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片</span>
+<span class="tag-a">材料 checklist（上报内容 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D6 · 政策/制度文件（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D6-01</span><span class="uc-name">学期/学年日历安排</span></div>
+<div class="uc-file">📄 2026年春季学期校历.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>开学日期</li>
+<li>期中期末考试周</li>
+<li>放假安排</li>
+<li>教研日</li>
+<li>重要节点</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（批量 5~10 个日历事件）</span>
+<span class="tag-a">生成摘要卡片（学期时间轴卡片）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D8 · 思政/党建文件（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D8-01</span><span class="uc-name">师德师风/政治学习通知</span></div>
+<div class="uc-file">📄 关于开展2026年春季学期师德师风专题学习的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>学习时间段</li>
+<li>学习材料</li>
+<li>心得提交截止</li>
+<li>考核方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（学习时间+心得截止）</span>
+<span class="tag-a">生成摘要卡片（学习材料摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D9 · 表格/统计模板（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D9-01</span><span class="uc-name">学生成绩/评语录入表</span></div>
+<div class="uc-file">📄 2025-2026学年第一学期学生成绩登记表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>录入截止</li>
+<li>表格结构</li>
+<li>评分规则</li>
+<li>提交方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">一键填表（自动识别表头）</span>
+<span class="tag-a">生成摘要卡片（录入要求摘要）</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D9-02</span><span class="uc-name">教师考勤/工作量统计表</span></div>
+<div class="uc-file">📄 2026年春季学期教师工作量统计表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>统计周期</li>
+<li>填写字段</li>
+<li>提交截止</li>
+<li>审核人</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">一键填表（自动汇总课时）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D11 · 教案/课件（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D11-01</span><span class="uc-name">教案/教学设计模板</span></div>
+<div class="uc-file">📄 人教版五年级数学上册《小数乘法》教案.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>课时安排</li>
+<li>教学目标</li>
+<li>重难点</li>
+<li>教学流程</li>
+<li>作业布置</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">生成摘要卡片（教学要点摘要卡片）</span>
+<span class="tag-a">原文高亮</span>
+<span class="tag-a">一键打印（打印教案）</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-low">○</span>
+<span class="doc-group-title">D7 · 承诺书/责任书（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U4D7-01</span><span class="uc-name">师德承诺书/安全责任书签署</span></div>
+<div class="uc-file">📄 2026年春季学期教师师德师风承诺书（签字版）.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>签署截止</li>
+<li>承诺条款</li>
+<li>签名+日期位置</li>
+<li>上交方式</li>
+<li>适用范围</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（签署截止）</span>
+<span class="tag-a">生成摘要卡片（条款要点摘要）</span>
+<span class="tag-a">一键打印（打印签字）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+</div></div>
+<div class="container" style="padding-top:20px">
+<hr class="divider">
+<div class="user-card">
+<div class="user-card-header"><div class="user-card-title"><span class="user-card-icon">🏛️</span>
+<span class="user-card-name">U5 — 体制内/政务人员（~4.9%）</span></div>
+<div style="display:flex;gap:6px"><span class="badge badge-amber">10 UC</span></div></div>
+<div class="user-card-pain"><b>核心痛点：</b>公文/党建材料多且格式严格，各种截止日密集，漏报迟报后果严重。</div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D8 · 思政/党建文件（3 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D8-01</span><span class="uc-name">党组织活动/会议通知</span></div>
+<div class="uc-file">📄 关于召开2026年第一季度党支部组织生活会的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>会议时间</li>
+<li>地点</li>
+<li>参会人员</li>
+<li>议程</li>
+<li>需准备材料</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（会议时间）</span>
+<span class="tag-a">生成摘要卡片（议程摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D8-02</span><span class="uc-name">主题教育/政治学习通知</span></div>
+<div class="uc-file">📄 关于开展2026年度党员&quot;学习强国&quot;学习活动的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>学习时间段</li>
+<li>内容</li>
+<li>平台</li>
+<li>积分要求</li>
+<li>心得截止</li>
+<li>考核方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（学习+心得截止）</span>
+<span class="tag-a">生成摘要卡片（内容摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D8-03</span><span class="uc-name">民主评议/述职述廉通知</span></div>
+<div class="uc-file">📄 关于开展2025年度党员民主评议工作的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>评议时间</li>
+<li>自评材料截止</li>
+<li>评议对象</li>
+<li>流程</li>
+<li>所需材料</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（评议+材料截止）</span>
+<span class="tag-a">生成摘要卡片（流程摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D6 · 政策/制度文件（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D6-01</span><span class="uc-name">上级政策文件传达</span></div>
+<div class="uc-file">📄 XX市关于加强基层治理体系建设的实施意见.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>印发日期</li>
+<li>核心政策要点</li>
+<li>责任分工</li>
+<li>完成时限</li>
+<li>考核指标</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（时限节点）</span>
+<span class="tag-a">生成摘要卡片（政策要点摘要）</span>
+<span class="tag-a">材料 checklist（责任 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D6-02</span><span class="uc-name">公务员考核/晋升通知</span></div>
+<div class="uc-file">📄 关于开展2025年度公务员考核工作的通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>考核时间窗口</li>
+<li>考核内容和标准</li>
+<li>自评截止</li>
+<li>所需材料</li>
+<li>结果公示</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（各节点）</span>
+<span class="tag-a">生成摘要卡片（考核标准摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D3 · 行政规章/公告（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D3-01</span><span class="uc-name">公文/批文办理通知</span></div>
+<div class="uc-file">📄 关于报送2026年度工作要点的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报送截止</li>
+<li>内容要求</li>
+<li>格式规范</li>
+<li>提交方式</li>
+<li>联系人</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">生成摘要卡片（内容要求摘要）</span>
+<span class="tag-a">材料 checklist（格式 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D9 · 表格/统计模板（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D9-01</span><span class="uc-name">统计报表/数据填报</span></div>
+<div class="uc-file">📄 2026年第一季度基层党组织建设情况统计表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>填报截止</li>
+<li>统计指标和口径</li>
+<li>填写规范</li>
+<li>审核流程</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（截止日）</span>
+<span class="tag-a">一键填表（自动填充历史数据）</span>
+<span class="tag-a">生成摘要卡片（指标说明摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D9-02</span><span class="uc-name">考勤/请假/出差审批表</span></div>
+<div class="uc-file">📄 公务员请假审批表.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>必填字段</li>
+<li>审批层级</li>
+<li>假期额度</li>
+<li>销假要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">一键打印（打印签批）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D14 · 项目/策划方案（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D14-01</span><span class="uc-name">工作方案/实施计划</span></div>
+<div class="uc-file">📄 XX街道2026年度综合治理工作实施方案.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>各阶段时间节点</li>
+<li>工作目标</li>
+<li>责任分工</li>
+<li>考核指标</li>
+<li>经费预算</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">时间窗口解析</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（各阶段节点）</span>
+<span class="tag-a">生成摘要卡片（目标+分工摘要）</span>
+<span class="tag-a">材料 checklist（任务 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D13 · 财务/报销单据（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U5D13-01</span><span class="uc-name">公务活动经费审批</span></div>
+<div class="uc-file">📄 2026年度公务接待费用审批表.xlsx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>审批截止</li>
+<li>经费标准</li>
+<li>必填字段</li>
+<li>审批流程</li>
+<li>附件要求</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">表格结构解析</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（审批截止）</span>
+<span class="tag-a">一键填表（自动填充）</span>
+<span class="tag-a">材料 checklist（附件 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+</div></div>
+<div class="container" style="padding-top:20px">
+<hr class="divider">
+<div class="user-card">
+<div class="user-card-header"><div class="user-card-title"><span class="user-card-icon">🧑‍💻</span>
+<span class="user-card-name">U6 — 职场新人/求职者（~3%）</span></div>
+<div style="display:flex;gap:6px"><span class="badge badge-amber">8 UC</span></div></div>
+<div class="user-card-pain"><b>核心痛点：</b>秋招/春招信息爆炸，笔试面试时间冲突，offer 对比困难，入职材料繁杂。</div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-high">★★</span>
+<span class="doc-group-title">D12 · 求职/简历材料（5 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D12-01</span><span class="uc-name">招聘公告/JD 解析</span></div>
+<div class="uc-file">📄 XX公司2026届校招岗位JD.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>岗位名称和职责</li>
+<li>任职要求</li>
+<li>薪资范围</li>
+<li>工作地点</li>
+<li>网申截止</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（网申截止）</span>
+<span class="tag-a">生成摘要卡片（岗位+薪资+要求摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D12-02</span><span class="uc-name">笔试/面试通知</span></div>
+<div class="uc-file">📄 XX公司2026届校招笔试通知.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>笔试</li>
+<li>面试时间</li>
+<li>地点</li>
+<li>链接</li>
+<li>需携带材料</li>
+<li>注意事项</li>
+<li>联系方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（笔试/面试时间）</span>
+<span class="tag-a">生成摘要卡片（地点+材料摘要）</span>
+<span class="tag-a">材料 checklist（携带 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D12-03</span><span class="uc-name">Offer/录用通知</span></div>
+<div class="uc-file">📄 XX公司2026届校园招聘录用通知书.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>录用岗位</li>
+<li>薪资待遇</li>
+<li>报到日期</li>
+<li>接受截止</li>
+<li>需提交材料</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（接受截止+报到日）</span>
+<span class="tag-a">生成摘要卡片（岗位+薪资摘要）</span>
+<span class="tag-a">材料 checklist（入职材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D12-04</span><span class="uc-name">入职报到材料清单</span></div>
+<div class="uc-file">📄 XX公司新员工入职材料准备清单.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>报到日期</li>
+<li>需准备材料</li>
+<li>办理地点</li>
+<li>联系人</li>
+<li>注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（报到日）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">生成摘要卡片（地点+联系人摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D12-05</span><span class="uc-name">三方协议/就业协议</span></div>
+<div class="uc-file">📄 全国普通高等学校毕业生就业协议书.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>签约截止</li>
+<li>需填写信息</li>
+<li>签字盖章要求</li>
+<li>违约条款</li>
+<li>打印规格</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">费用/金额提取</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">打印需求识别</span>
+<span class="tag-e">签名栏定位</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（签约截止）</span>
+<span class="tag-a">一键填表（自动填充个人信息）</span>
+<span class="tag-a">一键打印（打印）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-mid">★</span>
+<span class="doc-group-title">D5 · 企业内部通知（1 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D5-01</span><span class="uc-name">实习/试用期考核通知</span></div>
+<div class="uc-file">📄 关于2026年春季实习生转正考核安排的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>考核时间</li>
+<li>考核内容和标准</li>
+<li>需提交材料</li>
+<li>结果公布时间</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">材料清单提取</span>
+<span class="tag-e">适用条件识别</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（考核+材料截止）</span>
+<span class="tag-a">生成摘要卡片（考核标准摘要）</span>
+<span class="tag-a">材料 checklist（材料 checklist）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+<div class="doc-group"><div class="doc-group-header" onclick="toggleGroup(this)">
+<span class="doc-group-freq freq-low">○</span>
+<span class="doc-group-title">D2 · 活动/竞赛通知（2 UC）</span>
+<span class="doc-group-toggle">▼</span></div>
+<div class="uc-list" style="display:none">
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D2-01</span><span class="uc-name">求职训练营/招聘会</span></div>
+<div class="uc-file">📄 2026年春季校园招聘会参会企业名单.pdf</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>招聘会时间</li>
+<li>地点</li>
+<li>参会企业列表</li>
+<li>投递方式</li>
+<li>注意事项</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（招聘会时间）</span>
+<span class="tag-a">生成摘要卡片（企业列表摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+<div class="uc-card"><div class="uc-card-head"><span class="uc-id">UC-U6D2-02</span><span class="uc-name">职业规划/就业指导讲座</span></div>
+<div class="uc-file">📄 关于举办2026年就业指导系列讲座的通知.docx</div>
+<div class="uc-info-grid">
+<div class="uc-info-block"><div class="uc-info-label">🔑 关键信息</div><ul class="uc-info-list">
+<li>讲座时间</li>
+<li>地点</li>
+<li>主讲人</li>
+<li>主题</li>
+<li>预约方式</li>
+</ul></div>
+<div class="uc-info-block"><div class="uc-info-label">🤖 提取 → ⚡ 行动</div><div>
+<span class="tag-e">日期实体识别</span>
+<span class="tag-e">日期语义分类</span>
+<span class="tag-e">地点实体识别</span>
+<span class="tag-e">联系方式提取</span>
+<span class="tag-e">原文溯源定位</span>
+</div><div style="margin-top:4px">
+<span class="tag-a">写入系统日历（讲座时间）</span>
+<span class="tag-a">生成摘要卡片（主题+主讲人摘要）</span>
+<span class="tag-a">原文高亮</span>
+</div></div>
+</div></div>
+</div></div>
+</div></div>
+<div class="container" style="padding-top:28px">
+<hr class="divider">
+<h2 class="section-title">用户旅程 × AI 系统交互时序</h2>
+<div class="flow-block">
+<div class="flow-step"><div class="flow-step-num">1</div><div class="flow-step-content">
+<div class="flow-step-title">群聊点击文件</div><div class="flow-step-desc">打开文件预览</div></div></div>
+<div class="flow-step"><div class="flow-step-num active">2</div><div class="flow-step-content">
+<div class="flow-step-title">文件预览加载完成</div><div class="flow-step-desc">后台启动内容识别 → 识别文档类型 D → 推断用户角色 U（基于历史行为）→ 预览页显示 AI FAB</div></div></div>
+<div class="flow-step"><div class="flow-step-num active">3</div><div class="flow-step-content">
+<div class="flow-step-title">点击 AI FAB</div><div class="flow-step-desc">根据 (U,D) 匹配推荐功能 → 半屏浮层：推荐「提取关键信息」</div></div></div>
+<div class="flow-step"><div class="flow-step-num active">4</div><div class="flow-step-content">
+<div class="flow-step-title">选择「提取关键信息」</div><div class="flow-step-desc">按 UC 对应的 E 子集执行提取：E1 日期识别 / E2 语义分类 / E5 地点 / E6 费用 / E7 材料清单 / E13 表格解析 → E12 关联原文位置 → 高亮原文 + AI 对话浮层 → 要素卡片</div></div></div>
+<div class="flow-step"><div class="flow-step-num active">5</div><div class="flow-step-content">
+<div class="flow-step-title">点击行动按钮</div><div class="flow-step-desc">按 UC 对应的 A 子集执行：A1 写入日历 / A3 打印 / A4 checklist / A6 一键填表 → 行动确认页</div></div></div>
+<div class="flow-step"><div class="flow-step-num active">6</div><div class="flow-step-content">
+<div class="flow-step-title">确认执行</div><div class="flow-step-desc">调用对应 OS API → ✅ 完成提示</div></div></div>
+</div></div>
+<div class="container" style="padding-top:28px">
+<hr class="divider">
+<h2 class="section-title">边界 Case 和异常处理</h2>
+<div class="case-grid">
+<div class="case-card"><div class="case-card-num">#1</div><div class="case-card-scene">文件中无任何日期信息</div><div class="case-card-action">提示「未识别到日期信息」，降级提供「内容总结」</div></div>
+<div class="case-card"><div class="case-card-num">#2</div><div class="case-card-scene">日期已过期</div><div class="case-card-action">标记 ⚠️ 已过期，展示但不默认创建日历提醒</div></div>
+<div class="case-card"><div class="case-card-num">#3</div><div class="case-card-scene">模糊日期（「近期」「尽快」）</div><div class="case-card-action">标记 ⚠️ 模糊日期，提示用户手动确认</div></div>
+<div class="case-card"><div class="case-card-num">#4</div><div class="case-card-scene">相对日期（「本周五」）</div><div class="case-card-action">推算为绝对日期，卡片同时展示推算结果和原文表述</div></div>
+<div class="case-card"><div class="case-card-num">#5</div><div class="case-card-scene">多个截止日期</div><div class="case-card-action">全部提取，按时间排序，生成多个日历事件</div></div>
+<div class="case-card"><div class="case-card-num">#6</div><div class="case-card-scene">扫描件 PDF（图片型）</div><div class="case-card-action">OCR 后提取，标注「OCR 识别，准确度可能受影响」</div></div>
+<div class="case-card"><div class="case-card-num">#7</div><div class="case-card-scene">文件过长（&gt;20页）</div><div class="case-card-action">优先提取首3页+尾1页，提示「仅扫描关键区域」</div></div>
+<div class="case-card"><div class="case-card-num">#8</div><div class="case-card-scene">提取结果有误</div><div class="case-card-action">卡片支持用户编辑修改，原文高亮方便核对</div></div>
+<div class="case-card"><div class="case-card-num">#9</div><div class="case-card-scene">日历写入失败（权限不足）</div><div class="case-card-action">引导授权，提供「复制到剪贴板」替代</div></div>
+<div class="case-card"><div class="case-card-num">#10</div><div class="case-card-scene">打印文件格式不兼容</div><div class="case-card-action">自动转 PDF，提示「已自动转换为 PDF 格式」</div></div>
+<div class="case-card"><div class="case-card-num">#11</div><div class="case-card-scene">用户角色误判</div><div class="case-card-action">支持用户手动切换角色（如家长/学生视角差异）</div></div>
+<div class="case-card"><div class="case-card-num">#12</div><div class="case-card-scene">同一 D 被多个 U 共享</div><div class="case-card-action">根据用户角色差异化推荐行动</div></div>
+<div class="case-card"><div class="case-card-num">#13</div><div class="case-card-scene">Excel 表格结构不规范</div><div class="case-card-action">智能识别表头行，提示用户确认字段映射</div></div>
+<div class="case-card"><div class="case-card-num">#14</div><div class="case-card-scene">多文件组合（通知+附件模板）</div><div class="case-card-action">自动关联附件，合并提取结果展示</div></div>
+</div></div>
+<div class="footer">场景 A 用户用例发散树 v0.4 · 2026-03-24 · QQ 文件 AI · 数据覆盖 86,400+ 样本</div>
+<script>
+function toggleGroup(header) {
+    var list = header.nextElementSibling;
+    var toggle = header.querySelector('.doc-group-toggle');
+    if (list.style.display === 'none') {
+        list.style.display = 'flex';
+        toggle.classList.add('open');
+    } else {
+        list.style.display = 'none';
+        toggle.classList.remove('open');
+    }
+}
+</script>
+</body></html>

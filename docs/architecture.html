@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Agent — 系统架构文档</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f6f8fa;
+            --bg-card: #f0f3f6;
+            --bg-hover: #e8ebef;
+            --border: #d0d7de;
+            --text-primary: #1f2328;
+            --text-secondary: #656d76;
+            --accent-blue: #0969da;
+            --accent-green: #1a7f37;
+            --accent-purple: #8250df;
+            --accent-orange: #bf8700;
+            --accent-red: #cf222e;
+            --accent-cyan: #0e8a7e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .navbar-brand {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar-brand span {
+            color: var(--accent-blue);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            bottom: 0;
+            width: 260px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 16px 0;
+            z-index: 50;
+        }
+
+        .sidebar-section {
+            padding: 8px 16px;
+            margin-top: 8px;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 4px 0;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 6px 16px 6px 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 6px;
+            margin: 1px 8px;
+            transition: all 0.15s ease;
+        }
+
+        .sidebar a:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .sidebar a.active {
+            background: rgba(9, 105, 218, 0.08);
+            color: var(--accent-blue);
+        }
+
+        /* 主内容 */
+        .main {
+            margin-left: 260px;
+            margin-top: 56px;
+            padding: 32px 48px;
+            max-width: 1100px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        h1 + .subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 48px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 32px;
+            margin-bottom: 12px;
+            color: var(--accent-blue);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* 图表容器 */
+        .diagram-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .diagram-container .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+
+        .diagram-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .diagram-title::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 16px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+        }
+
+        /* 卡片网格 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .card-icon.blue { background: rgba(9, 105, 218, 0.1); }
+        .card-icon.green { background: rgba(26, 127, 55, 0.1); }
+        .card-icon.purple { background: rgba(130, 80, 223, 0.1); }
+        .card-icon.orange { background: rgba(191, 135, 0, 0.1); }
+        .card-icon.cyan { background: rgba(14, 138, 126, 0.1); }
+        .card-icon.red { background: rgba(207, 34, 46, 0.1); }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .card-path {
+            font-size: 12px;
+            color: var(--accent-blue);
+            font-family: 'SFMono-Regular', Consolas, monospace;
+            margin-top: 8px;
+            padding: 4px 8px;
+            background: rgba(9, 105, 218, 0.08);
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* 表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        tr:hover td {
+            background: var(--bg-hover);
+        }
+
+        /* 代码 */
+        code {
+            font-family: 'SFMono-Regular', Consolas, monospace;
+            font-size: 13px;
+            background: var(--bg-card);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent-cyan);
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-blue { background: rgba(9, 105, 218, 0.1); color: var(--accent-blue); }
+        .tag-green { background: rgba(26, 127, 55, 0.1); color: var(--accent-green); }
+        .tag-purple { background: rgba(130, 80, 223, 0.1); color: var(--accent-purple); }
+        .tag-orange { background: rgba(191, 135, 0, 0.1); color: var(--accent-orange); }
+
+        /* 统计面板 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* 可折叠区域 */
+        details {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        summary {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        summary:hover {
+            background: var(--bg-hover);
+        }
+
+        details[open] > summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        details > div {
+            padding: 16px;
+        }
+
+        /* 流程指示 */
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .flow-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .flow-content {
+            flex: 1;
+        }
+
+        .flow-content strong {
+            color: var(--text-primary);
+        }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 24px 16px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Mermaid 样式覆盖 */
+        .mermaid svg {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        📄 <span>File Agent</span> — 系统架构文档
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+<aside class="sidebar">
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">概览</div>
+        <a href="#overview" class="active">项目总览</a>
+        <a href="#stats">项目统计</a>
+    </div>
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">架构图</div>
+        <a href="#arch-overview">系统总览</a>
+        <a href="#arch-request-flow">请求处理流程</a>
+        <a href="#arch-agent-loop">Agent 主循环</a>
+        <a href="#arch-checklist-tool">Checklist 端到端工具</a>
+        <a href="#arch-dual-llm">双层 LLM 调用</a>
+        <a href="#arch-module-deps">模块依赖关系</a>
+    </div>
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">模块详解</div>
+        <a href="#mod-handler">Handler 层</a>
+        <a href="#mod-agent">Agent 编排</a>
+        <a href="#mod-llmclient">LLM Client</a>
+        <a href="#mod-tools">Tool 注册中心</a>
+        <a href="#mod-prompt">Prompt 管理</a>
+        <a href="#mod-extractor">文本提取器</a>
+        <a href="#mod-converter">格式转换器</a>
+        <a href="#mod-storage">存储管理</a>
+    </div>
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">扩展</div>
+        <a href="#ext-new-tool">新增 Tool</a>
+        <a href="#ext-new-format">新增文件格式</a>
+        <a href="#ext-new-prompt">新增 Prompt 场景</a>
+    </div>
+</aside>
+
+<!-- 主内容 -->
+<main class="main">
+
+    <!-- 概览 -->
+    <section id="overview">
+        <h1>📄 File Agent 架构文档</h1>
+        <p class="subtitle">基于 tRPC-Agent-Go 的智能文件处理服务 — 统一 Agent Function Calling 架构</p>
+
+        <p>File Agent 采用 <strong>统一 Agent Function Calling</strong> 架构，所有请求（对话、文件上传、摘要、Checklist 生成）均通过 Agent 主循环处理，由 LLM 自动选择合适的 Tool 完成任务。<code>generate_checklist</code> 作为端到端 Tool，内部独立完成 extract → preprocess → LLM 生成的完整管道。</p>
+    </section>
+
+    <!-- 统计 -->
+    <section id="stats">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">14</div>
+                <div class="stat-label">内部模块</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">6</div>
+                <div class="stat-label">Agent Tools</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Prompt 模板</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">7</div>
+                <div class="stat-label">HTTP API</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 架构图 ==================== -->
+
+    <h2 id="arch-overview">🏗️ 系统总览</h2>
+    <p>展示系统各层级模块之间的关系。所有请求统一走 Agent 主循环，由 LLM 通过 Function Calling 自动选择 Tool。</p>
+
+    <div class="diagram-container">
+        <div class="diagram-title">系统分层架构</div>
+        <div class="mermaid">
+graph TB
+    subgraph UI["🖥️ 前端层"]
+        WebUI["test-ui.html<br/>Web 聊天界面"]
+        cURL["cURL / HTTP Client"]
+    end
+
+    subgraph Handler["📡 HTTP Handler 层"]
+        CH["chat_handler<br/>/chat · /stream"]
+        UH["upload_handler<br/>/summarize · /summarize/stream"]
+        CVH["convert_handler<br/>/convert · /download"]
+        HH["health_handler<br/>/health"]
+    end
+
+    subgraph AgentCore["🤖 Agent 主循环（统一入口）"]
+        Bundle["Agent Bundle<br/>RunWithRetry"]
+        Runner["Runner.Run()<br/>多轮 Function Calling"]
+    end
+
+    subgraph Shared["🔧 共享基础设施"]
+        LLM["LLM Client<br/>Chat + Stream + 重试"]
+        PB["Prompt Builder<br/>模板拼接 · 4 个模板"]
+        Reg["Tool Registry<br/>init() 自注册"]
+        Store["TempFileStore<br/>临时文件管理"]
+    end
+
+    subgraph Tools["🛠️ Agent Tools (6 个)"]
+        T1["extract_text"]
+        T2["preprocess_text"]
+        T3["generate_checklist<br/>（端到端）"]
+        T4["convert_file"]
+        T5["compress_image"]
+        T6["compress_video"]
+    end
+
+    subgraph Backend["⚙️ 底层处理引擎"]
+        Ext["Extractor Router<br/>Text · PDF · Office"]
+        Conv["Converter Router<br/>LibreOffice · Pandoc<br/>ImageMagick · FFmpeg"]
+    end
+
+    WebUI -->|"HTTP/SSE"| Handler
+    cURL -->|"HTTP"| Handler
+
+    CH --> Bundle
+    UH --> Bundle
+    CVH --> Conv
+
+    Bundle --> Runner
+    Runner --> Reg
+    Reg --> Tools
+
+    T3 -->|"内部独立 LLM 调用"| LLM
+
+    Tools --> Ext
+    Tools --> Conv
+    Tools --> Store
+
+    LLM -.->|"OpenAI API"| ExtLLM["☁️ LLM Provider<br/>混元/DeepSeek/OpenAI<br/>Ollama/OpenRouter"]
+
+    classDef uiStyle fill:#dbeafe,stroke:#0969da,color:#1f2328
+    classDef handlerStyle fill:#dcfce7,stroke:#1a7f37,color:#1f2328
+    classDef coreStyle fill:#f3e8ff,stroke:#8250df,color:#1f2328
+    classDef sharedStyle fill:#fef3c7,stroke:#bf8700,color:#1f2328
+    classDef toolStyle fill:#ccfbf1,stroke:#0e8a7e,color:#1f2328
+    classDef backendStyle fill:#fecaca,stroke:#cf222e,color:#1f2328
+
+    class WebUI,cURL uiStyle
+    class CH,UH,CVH,HH handlerStyle
+    class Bundle,Runner coreStyle
+    class LLM,PB,Reg,Store sharedStyle
+    class T1,T2,T3,T4,T5,T6 toolStyle
+    class Ext,Conv backendStyle
+        </div>
+    </div>
+
+    <!-- 请求处理流程 -->
+    <h2 id="arch-request-flow">🔄 请求处理流程</h2>
+    <p>所有文件上传请求统一走 Agent 主循环，LLM 通过 Function Calling 自动选择合适的 Tool。</p>
+
+    <div class="diagram-container">
+        <div class="diagram-title">文件上传请求处理流程（统一 Agent 路径）</div>
+        <div class="mermaid">
+sequenceDiagram
+    actor User as 👤 用户
+    participant UI as 🖥️ Web UI
+    participant H as 📡 upload_handler
+    participant AG as 🤖 Agent Bundle
+    participant Runner as ⚙️ Runner
+    participant LLM as ☁️ LLM Provider
+    participant Tool as 🛠️ Tool
+
+    User->>UI: 上传文件 + "生成 checklist"
+    UI->>H: POST /api/v1/summarize/stream<br/>(multipart/form-data)
+
+    H->>H: 解析文件 + 保存到 temp_dir
+    H-->>UI: SSE: status 文件上传成功
+
+    H->>AG: RunWithRetry(userID, sessionID, message)
+    AG->>Runner: Run(message)
+
+    loop 多轮 Function Calling
+        Runner->>LLM: ChatCompletion（含 6 个 Tool 定义）
+
+        alt LLM 选择调用 Tool
+            LLM-->>Runner: tool_calls: generate_checklist
+            Runner-->>UI: SSE: tool_call
+            Runner->>Tool: 执行 generate_checklist(filePath)
+            Note over Tool: 内部：extract → preprocess → LLM
+            Tool-->>Runner: Checklist 结果
+            Runner-->>UI: SSE: tool_response
+        else LLM 直接回复
+            LLM-->>Runner: content: 最终回复
+            Runner-->>UI: SSE: content（增量输出）
+        end
+    end
+
+    Runner-->>UI: SSE: done
+    UI-->>User: 渲染 Markdown Checklist
+        </div>
+    </div>
+
+    <!-- Agent 主循环 -->
+    <h2 id="arch-agent-loop">🤖 Agent 主循环</h2>
+    <p>所有请求统一走 trpc-agent-go 编排引擎，通过多轮 Function Calling 完成。LLM 根据用户意图自动选择合适的 Tool。</p>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Agent 多轮推理循环</div>
+        <div class="mermaid">
+sequenceDiagram
+    participant H as Handler
+    participant R as Runner
+    participant A as LLMAgent
+    participant LLM as ☁️ LLM
+    participant T as 🛠️ Tools
+
+    H->>R: RunWithRetry(userID, sessionID, message)
+    R->>R: 创建/恢复 Session
+
+    loop 多轮推理（直到完成）
+        R->>A: 推理（System Prompt + History + 6 Tools）
+        A->>LLM: ChatCompletion（含 function definitions）
+
+        alt LLM 决定调用工具
+            LLM-->>A: tool_calls: [{name, args}]
+            A-->>H: Event: tool_call
+            A->>T: 执行 Tool
+            T-->>A: Tool 结果
+            A-->>H: Event: tool_response
+            Note over A: 将结果加入 History，继续循环
+        else LLM 直接回复
+            LLM-->>A: content: 最终回复
+            A-->>H: Event: content（增量输出）
+            Note over A: 推理完成，退出循环
+        end
+    end
+
+    R-->>H: Event: done
+        </div>
+    </div>
+
+    <h3>Agent 如何处理不同类型的请求</h3>
+    <table>
+        <tr>
+            <th>用户请求</th>
+            <th>LLM 自动选择的 Tool</th>
+            <th>处理过程</th>
+        </tr>
+        <tr>
+            <td>"帮我生成 checklist"</td>
+            <td><code>generate_checklist</code></td>
+            <td>端到端 Tool 内部完成 extract → preprocess → LLM 生成</td>
+        </tr>
+        <tr>
+            <td>"帮我总结这个文件"</td>
+            <td><code>extract_text</code> → <code>preprocess_text</code></td>
+            <td>提取文本 → 预处理截断 → LLM 直接生成摘要</td>
+        </tr>
+        <tr>
+            <td>"转成 PDF"</td>
+            <td><code>convert_file</code></td>
+            <td>调用 Converter Router 执行格式转换</td>
+        </tr>
+        <tr>
+            <td>"压缩这张图片"</td>
+            <td><code>compress_image</code></td>
+            <td>调用 ImageMagick 压缩</td>
+        </tr>
+        <tr>
+            <td>"压缩这个视频"</td>
+            <td><code>compress_video</code></td>
+            <td>调用 FFmpeg 压缩</td>
+        </tr>
+    </table>
+
+    <!-- Checklist 端到端工具 -->
+    <h2 id="arch-checklist-tool">📋 Checklist 端到端工具</h2>
+    <p><code>generate_checklist</code> 是一个端到端 Tool，内部独立完成 extract → preprocess → LLM 生成的完整管道，不依赖 Agent 主循环的多轮调度。</p>
+
+    <div class="diagram-container">
+        <div class="diagram-title">generate_checklist 工具内部流程</div>
+        <div class="mermaid">
+flowchart LR
+    subgraph Step1["Step 1: 文本提取"]
+        S1A["读取上传文件"] --> S1B["Extractor Router<br/>按扩展名路由"]
+        S1B --> S1C["TextExtractor<br/>PDFExtractor<br/>OfficeExtractor"]
+        S1C --> S1D["提取文本内容<br/>~50ms"]
+    end
+
+    subgraph Step2["Step 2: 智能预处理"]
+        S2A["计算文本长度<br/>(rune 计数)"] --> S2B{"长度判断"}
+        S2B -->|"≤ 30K"| S2C["Full<br/>全文直接送入"]
+        S2B -->|"30K~100K"| S2D["Smart Truncate<br/>段落评分 Top-N"]
+        S2B -->|"> 100K"| S2E["Chunked Merge<br/>关键词过滤 合并"]
+        S2C --> S2F["处理完成 ~3ms"]
+        S2D --> S2F
+        S2E --> S2F
+    end
+
+    subgraph Step3["Step 3: 独立 LLM 调用"]
+        S3A["加载<br/>checklist_tool_internal.tmpl"] --> S3B["拼接用户消息<br/>文件名 + 预处理文本"]
+        S3B --> S3C["LLM Client.Chat()<br/>独立 API 调用"]
+        S3C --> S3D["Markdown Checklist<br/>~28s"]
+    end
+
+    Step1 --> Step2 --> Step3
+
+    style Step1 fill:#ccfbf1,stroke:#0e8a7e,color:#1f2328
+    style Step2 fill:#fef3c7,stroke:#bf8700,color:#1f2328
+    style Step3 fill:#f3e8ff,stroke:#8250df,color:#1f2328
+        </div>
+    </div>
+
+    <table>
+        <tr>
+            <th>文本长度</th>
+            <th>预处理策略</th>
+            <th>处理方式</th>
+        </tr>
+        <tr>
+            <td>≤ 30K 字符</td>
+            <td><span class="tag tag-green">full</span></td>
+            <td>全文直接送入 LLM</td>
+        </tr>
+        <tr>
+            <td>30K ~ 100K</td>
+            <td><span class="tag tag-orange">smart_truncate</span></td>
+            <td>段落评分 + Top-N 筛选</td>
+        </tr>
+        <tr>
+            <td>> 100K</td>
+            <td><span class="tag tag-purple">chunked_merge</span></td>
+            <td>关键词过滤 + 分段合并</td>
+        </tr>
+    </table>
+
+    <!-- 双层 LLM 调用 -->
+    <h2 id="arch-dual-llm">🔗 双层 LLM 调用</h2>
+    <p>系统存在两条独立的 LLM 调用路径：Agent 框架主循环 和 Tool 内部独立调用。</p>
+
+    <div class="diagram-container">
+        <div class="diagram-title">双层 LLM 调用路径</div>
+        <div class="mermaid">
+flowchart TD
+    subgraph Layer1["Agent 框架层"]
+        A1["用户请求"] --> A2["Runner.Run()"]
+        A2 --> A3["trpc-agent-go LLM 调用<br/>多轮推理 + Tool 选择"]
+        A3 --> A4["Prompt: base.tmpl +<br/>file_analysis.tmpl / checklist.tmpl"]
+    end
+
+    subgraph Layer2["Tool 内部层"]
+        B1["generate_checklist Tool"] --> B2["llmclient.Client"]
+        B2 --> B3["独立 LLM 调用<br/>Checklist 内容生成"]
+        B3 --> B4["Prompt:<br/>checklist_tool_internal.tmpl"]
+    end
+
+    A3 -->|"tool_call: generate_checklist"| B1
+
+    LLM["☁️ LLM Provider"]
+
+    A3 -.->|"OpenAI API"| LLM
+    B2 -.->|"OpenAI API"| LLM
+
+    style Layer1 fill:#f3e8ff,stroke:#8250df,color:#1f2328
+    style Layer2 fill:#ccfbf1,stroke:#0e8a7e,color:#1f2328
+        </div>
+    </div>
+
+    <table>
+        <tr>
+            <th>调用层</th>
+            <th>使用的客户端</th>
+            <th>Prompt 模板</th>
+            <th>说明</th>
+        </tr>
+        <tr>
+            <td><span class="tag tag-purple">Agent 框架层</span></td>
+            <td>trpc-agent-go Runner</td>
+            <td><code>base.tmpl</code> + <code>file_analysis.tmpl</code> / <code>checklist.tmpl</code></td>
+            <td>多轮推理，自动选择 Tool，生成最终回复</td>
+        </tr>
+        <tr>
+            <td><span class="tag tag-green">Tool 内部层</span></td>
+            <td>llmclient.Client</td>
+            <td><code>checklist_tool_internal.tmpl</code></td>
+            <td>generate_checklist 内部，格式要求 + few-shot 示例</td>
+        </tr>
+    </table>
+
+    <!-- 模块依赖关系 -->
+    <h2 id="arch-module-deps">📦 模块依赖关系</h2>
+    <p>internal/ 下各模块的依赖方向图，箭头表示"依赖于"。B.15 重构后移除了 router 和 workflow 模块。</p>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Go 包依赖关系</div>
+        <div class="mermaid">
+graph TD
+    main["cmd/server/main.go"] --> handler
+    main --> config
+    main --> logger
+    main --> storage
+    main --> middleware
+    main -.->|"_ import"| tools
+
+    handler --> agent
+    handler --> llmclient
+    handler --> config
+    handler --> storage
+    handler --> tools
+    handler --> model
+    handler --> prompt
+    handler --> middleware
+
+    agent --> config
+    agent --> prompt
+    agent --> registry
+    agent --> storage
+    agent --> model
+
+    tools --> registry
+    tools --> config
+    tools --> storage
+    tools --> extractor
+    tools --> converter
+    tools --> llmclient
+    tools --> prompt
+
+    extractor --> config
+    converter --> config
+
+    registry --> config
+    registry --> storage
+
+    prompt --> config
+    llmclient --> config
+
+    classDef entryPoint fill:#dbeafe,stroke:#0969da,color:#1f2328
+    classDef core fill:#f3e8ff,stroke:#8250df,color:#1f2328
+    classDef shared fill:#fef3c7,stroke:#bf8700,color:#1f2328
+    classDef backend fill:#ccfbf1,stroke:#0e8a7e,color:#1f2328
+
+    class main entryPoint
+    class handler,agent core
+    class config,logger,storage,middleware,model,prompt,registry,llmclient,llm shared
+    class tools,extractor,converter backend
+        </div>
+    </div>
+
+    <!-- ==================== 模块详解 ==================== -->
+
+    <h2 id="mod-handler">📡 Handler 层</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon green">📨</div>
+                <div class="card-title">service.go</div>
+            </div>
+            <div class="card-desc">AgentService 核心服务，统一 Agent Function Calling 入口。组装 Agent Bundle + LLM Client + TempFileStore。</div>
+            <div class="card-path">internal/handler/service.go</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon green">📤</div>
+                <div class="card-title">upload_handler.go</div>
+            </div>
+            <div class="card-desc">文件上传 Handler。解析 multipart 请求 → 保存文件 → 统一调用 Agent.RunWithRetry()，由 LLM 自动选择 Tool。</div>
+            <div class="card-path">internal/handler/upload_handler.go</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon green">💬</div>
+                <div class="card-title">chat_handler.go</div>
+            </div>
+            <div class="card-desc">对话 Handler，处理纯文本对话（/chat 非流式 + /stream SSE 流式）。直接走 Agent 主循环。</div>
+            <div class="card-path">internal/handler/chat_handler.go</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon green">🔄</div>
+                <div class="card-title">convert_handler.go</div>
+            </div>
+            <div class="card-desc">格式转换 Handler，绕过 Agent 直接调用 Converter Router。含下载接口（download_id）。</div>
+            <div class="card-path">internal/handler/convert_handler.go</div>
+        </div>
+    </div>
+
+    <h2 id="mod-agent">🤖 Agent 编排</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon orange">🏭</div>
+                <div class="card-title">Factory + Bundle</div>
+            </div>
+            <div class="card-desc">
+                Agent 工厂模式：<br/>
+                <strong>Factory.Build()</strong> → 从 Registry 构建 Tools + 拼接 Prompt + 创建 LLMAgent + Runner<br/>
+                <strong>Bundle</strong> = Runner + AgentName + Tools（完整运行时）
+            </div>
+            <div class="card-path">internal/agent/factory.go</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon orange">📺</div>
+                <div class="card-title">EventConsumer</div>
+            </div>
+            <div class="card-desc">
+                统一事件消费层：<br/>
+                <code>ConsumeEvents()</code> — 非流式收集完整内容<br/>
+                <code>StreamEvents()</code> — 流式 SSE 转发（tool_call → tool_response → content）<br/>
+                <code>SendSSE() / SendSSEError()</code> — SSE 工具函数
+            </div>
+            <div class="card-path">internal/agent/event_consumer.go</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon orange">🔁</div>
+                <div class="card-title">Retry</div>
+            </div>
+            <div class="card-desc">
+                Agent 级重试包装（RunWithRetry）：<br/>
+                • 指数退避策略<br/>
+                • 事件流探测（区分可重试 vs 不可重试错误）<br/>
+                • 配合 LLM Client 级重试形成双层保护
+            </div>
+            <div class="card-path">internal/agent/retry.go</div>
+        </div>
+    </div>
+
+    <h2 id="mod-llmclient">🔗 LLM Client</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon blue">🔗</div>
+                <div class="card-title">LLM Client</div>
+            </div>
+            <div class="card-desc">
+                脱离 Agent 框架的独立 LLM 调用客户端：<br/>
+                <code>Chat()</code> — 非流式，内置指数退避重试<br/>
+                <code>ChatStream()</code> — 流式，返回 delta channel<br/><br/>
+                <strong>重试策略</strong>：429 限速 / 5xx 服务端错误 / 网络错误 → 自动重试<br/>
+                <strong>使用方</strong>：<code>generate_checklist</code> 工具内部 LLM 调用
+            </div>
+            <div class="card-path">internal/llmclient/client.go</div>
+        </div>
+    </div>
+
+    <h2 id="mod-tools">🛠️ Tool 注册中心</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Tool 自注册机制（init() + Registry）</div>
+        <div class="mermaid">
+flowchart LR
+    subgraph Init["init() 阶段"]
+        ET["extract_text.go<br/>init()"] -->|Register| REG["Registry<br/>全局注册表"]
+        PT["summarize_text.go<br/>init()"] -->|Register| REG
+        GC["generate_checklist.go<br/>init()"] -->|Register| REG
+        CF["convert_file.go<br/>init()"] -->|Register| REG
+        CI["compress_image.go<br/>init()"] -->|Register| REG
+        CV["compress_video.go<br/>init()"] -->|Register| REG
+    end
+
+    subgraph Runtime["运行时"]
+        REG -->|BuildTools| TOOLS["[]tool.Tool"]
+        TOOLS --> AGENT["Agent Bundle"]
+    end
+
+    MAIN["main.go<br/>_ import tools"] -.->|触发| Init
+
+    style Init fill:#ccfbf1,stroke:#0e8a7e,color:#1f2328
+    style Runtime fill:#f3e8ff,stroke:#8250df,color:#1f2328
+        </div>
+    </div>
+
+    <table>
+        <tr>
+            <th>Tool 名称</th>
+            <th>功能</th>
+            <th>适用场景</th>
+            <th>源文件</th>
+        </tr>
+        <tr>
+            <td><code>extract_text</code></td>
+            <td>从文件中提取纯文本</td>
+            <td><span class="tag tag-blue">*（所有场景）</span></td>
+            <td>tools/extract_text.go</td>
+        </tr>
+        <tr>
+            <td><code>preprocess_text</code></td>
+            <td>预处理长文本：截断超长文本以适配 LLM 上下文窗口</td>
+            <td><span class="tag tag-blue">*</span></td>
+            <td>tools/summarize_text.go</td>
+        </tr>
+        <tr>
+            <td><code>generate_checklist</code></td>
+            <td>端到端 Checklist 生成（内含 extract → preprocess → 独立 LLM 调用）</td>
+            <td><span class="tag tag-green">checklist</span> <span class="tag tag-blue">file_analysis</span></td>
+            <td>tools/generate_checklist.go</td>
+        </tr>
+        <tr>
+            <td><code>convert_file</code></td>
+            <td>文件格式转换（委托 Converter Router）</td>
+            <td><span class="tag tag-blue">*</span></td>
+            <td>tools/convert_file.go</td>
+        </tr>
+        <tr>
+            <td><code>compress_image</code></td>
+            <td>图片压缩（ImageMagick）</td>
+            <td><span class="tag tag-blue">*</span></td>
+            <td>tools/compress_image.go</td>
+        </tr>
+        <tr>
+            <td><code>compress_video</code></td>
+            <td>视频压缩（FFmpeg）</td>
+            <td><span class="tag tag-blue">*</span></td>
+            <td>tools/compress_video.go</td>
+        </tr>
+    </table>
+
+    <h2 id="mod-prompt">📝 Prompt 管理</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon purple">📝</div>
+                <div class="card-title">Prompt Builder</div>
+            </div>
+            <div class="card-desc">
+                双层 Prompt 模板管理：<br/><br/>
+                <strong>Agent 层（引导 Tool 选择）：</strong><br/>
+                • <code>base.tmpl</code> — 基础 System Prompt<br/>
+                • <code>file_analysis.tmpl</code> — 文件分析场景<br/>
+                • <code>checklist.tmpl</code> — Checklist 场景<br/><br/>
+                <strong>Tool 内部层（内容生成）：</strong><br/>
+                • <code>checklist_tool_internal.tmpl</code> — Checklist 格式要求 + few-shot 示例<br/><br/>
+                <strong>拼接模式</strong>：base + scene 模板自动拼接，运行时缓存
+            </div>
+            <div class="card-path">internal/prompt/ + configs/prompts/</div>
+        </div>
+    </div>
+
+    <h2 id="mod-extractor">📄 文本提取器</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon cyan">📄</div>
+                <div class="card-title">Extractor Router</div>
+            </div>
+            <div class="card-desc">
+                按文件扩展名自动路由到对应的提取器：<br/>
+                <strong>TextExtractor</strong>：.txt .log .csv .json .xml .html .md<br/>
+                <strong>PDFExtractor</strong>：.pdf（pdftotext）<br/>
+                <strong>OfficeExtractor</strong>：.doc .docx .xls .xlsx .ppt .pptx（LibreOffice）
+            </div>
+            <div class="card-path">internal/extractor/</div>
+        </div>
+    </div>
+
+    <h2 id="mod-converter">🔄 格式转换器</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon red">🔄</div>
+                <div class="card-title">Converter Router</div>
+            </div>
+            <div class="card-desc">
+                按 {源格式, 目标格式} 二元组路由到对应的转换器：<br/><br/>
+                <strong>DocxToPDF</strong>：LibreOffice headless<br/>
+                <strong>MdToPDF</strong>：Pandoc（三级 fallback: xelatex → weasyprint → wkhtmltopdf）<br/>
+                <strong>PPTToPDF</strong>：LibreOffice headless<br/>
+                <strong>ImageConverter</strong>：ImageMagick（含透明通道处理）<br/>
+                <strong>ImageCompressor</strong>：ImageMagick（质量 + 尺寸）<br/>
+                <strong>VideoCompressor</strong>：FFmpeg（CRF / 码率 / 两趟编码）<br/>
+                <strong>VideoToAudio</strong>：FFmpeg（5 种音频格式）
+            </div>
+            <div class="card-path">internal/converter/</div>
+        </div>
+    </div>
+
+    <h2 id="mod-storage">💾 存储管理</h2>
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon orange">💾</div>
+                <div class="card-title">TempFileStore</div>
+            </div>
+            <div class="card-desc">
+                统一临时文件管理：<br/>
+                • 转换/压缩结果文件通过 <code>download_id</code>（dl-{UUID}）索引<br/>
+                • 30 分钟过期自动回收（后台协程每 5 分钟扫描）<br/>
+                • <code>sync.RWMutex</code> 保证并发安全<br/>
+                • 下载后自动清理记录
+            </div>
+            <div class="card-path">internal/storage/temp_store.go</div>
+        </div>
+    </div>
+
+    <!-- ==================== 扩展指南 ==================== -->
+
+    <h2 id="ext-new-tool">🔧 新增 Tool</h2>
+    <p>只需 <strong>1 个文件</strong>，零修改已有代码：</p>
+
+    <div class="flow-step">
+        <div class="flow-number">1</div>
+        <div class="flow-content">
+            <strong>创建 Tool 文件</strong>
+            <p>在 <code>internal/tools/</code> 下新增文件，在 <code>init()</code> 中调用 <code>registry.Register()</code>。Tool 会自动注入到 Agent，LLM 会在合适时候调用它。</p>
+        </div>
+    </div>
+
+    <h2 id="ext-new-format">📁 新增文件格式</h2>
+    <div class="flow-step">
+        <div class="flow-number">1</div>
+        <div class="flow-content">
+            <strong>提取器</strong>
+            <p>在 <code>internal/extractor/</code> 实现 <code>Extractor</code> 接口，注册到 Router。</p>
+        </div>
+    </div>
+    <div class="flow-step">
+        <div class="flow-number">2</div>
+        <div class="flow-content">
+            <strong>转换器</strong>
+            <p>在 <code>internal/converter/</code> 实现 <code>Converter</code> 接口，注册到 Router。</p>
+        </div>
+    </div>
+
+    <h2 id="ext-new-prompt">📝 新增 Prompt 场景</h2>
+    <div class="flow-step">
+        <div class="flow-number">1</div>
+        <div class="flow-content">
+            <strong>创建模板文件</strong>
+            <p>在 <code>configs/prompts/</code> 新增 <code>.tmpl</code> 模板文件。Prompt Builder 自动发现并加载（base + scene 拼接模式）。</p>
+        </div>
+    </div>
+    <div class="flow-step">
+        <div class="flow-number">2</div>
+        <div class="flow-content">
+            <strong>关联 Tool 场景</strong>
+            <p>在 Tool 注册时通过 <code>Scenes</code> 字段关联场景名称，Agent 会根据场景加载对应 Prompt。</p>
+        </div>
+    </div>
+
+    <hr style="border-color: var(--border); margin: 48px 0;">
+    <p style="text-align: center; color: var(--text-secondary); font-size: 13px;">
+        📄 File Agent Architecture Document · Updated on 2026-03-23 · 统一 Agent Function Calling 架构 · Internal Use Only
+    </p>
+
+</main>
+
+<script>
+    // 初始化 Mermaid
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        themeVariables: {
+            primaryColor: '#f3e8ff',
+            primaryTextColor: '#1f2328',
+            primaryBorderColor: '#8250df',
+            lineColor: '#0969da',
+            secondaryColor: '#ccfbf1',
+            tertiaryColor: '#fef3c7',
+            fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans SC, sans-serif',
+            fontSize: '13px',
+        },
+        flowchart: {
+            useMaxWidth: true,
+            htmlLabels: true,
+            curve: 'basis',
+        },
+        sequence: {
+            useMaxWidth: true,
+            showSequenceNumbers: false,
+            actorFontSize: 13,
+            messageFontSize: 12,
+            noteFontSize: 11,
+        }
+    });
+
+    // 侧边栏高亮
+    const links = document.querySelectorAll('.sidebar a');
+    const sections = document.querySelectorAll('section, h2[id]');
+
+    function updateActiveLink() {
+        let current = '';
+        sections.forEach(section => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= 120) {
+                current = section.id;
+            }
+        });
+
+        links.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + current) {
+                link.classList.add('active');
+            }
+        });
+    }
+
+    // 平滑滚动
+    links.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('href').substring(1);
+            const target = document.getElementById(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    window.addEventListener('scroll', updateActiveLink);
+    updateActiveLink();
+</script>
+
+</body>
+</html>

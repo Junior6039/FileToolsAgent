@@ -1,0 +1,36 @@
+# Go 编译产物
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go 测试和覆盖率
+*.test
+*.out
+coverage.html
+
+# 依赖
+vendor/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# 临时文件
+/tmp/
+*.tmp
+
+# 环境变量文件
+.env
+.env.local
+server
+logs
+.codebuddy/

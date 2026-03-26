@@ -1,0 +1,19 @@
+global:
+  namespace: development
+  env_name: test
+
+server:
+  service:
+    - name: trpc.fileagent.server.agent
+      ip: 127.0.0.1
+      port: 8080
+      network: tcp
+      protocol: http_no_protocol
+      timeout: 300000  # Agent 处理可能较慢，设 5 分钟
+
+client:
+  timeout: 300000  # Agent 多轮 tool call 需要较长时间
+  service:
+    - name: trpc.fileagent.client.llm
+      protocol: http
+      timeout: 300000  # LLM API 调用超时，与 server 端超时对齐

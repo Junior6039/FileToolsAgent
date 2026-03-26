@@ -1,0 +1,94 @@
+# 文件处理 Agent 配置
+server:
+  port: 8080
+  max_upload_size_mb: 500  # 最大上传文件大小
+
+# 外部二进制工具路径（原 extractor 配置节）
+binary:
+  # LibreOffice 可执行路径（用于 Word/PPT → PDF 转换）
+  libreoffice_path: "/Users/junior/.local/libreoffice/LibreOffice.app/Contents/MacOS/soffice"
+  # Pandoc 可执行路径（用于 Markdown → PDF 转换）
+  pandoc_path: "pandoc"
+  # pdftotext 可执行路径 (poppler-utils)
+  pdftotext_path: "pdftotext"
+  # ImageMagick convert 可执行路径（用于图片格式互转）
+  imagemagick_path: "convert"
+  # FFmpeg 可执行路径（用于视频提取音频）
+  ffmpeg_path: "ffmpeg"
+  # 文件存储与处理目录
+  temp_dir: "/tmp/file-agent"
+
+# Prompt 模板配置
+prompt:
+  dir: "prompts"  # 相对于配置文件所在目录（configs/prompts/）
+
+# 日志配置
+log:
+  level: "info"                          # 日志级别: debug/info/warn/error
+  file_path: "logs/file-agent.log"       # 日志文件路径
+  max_size_mb: 100                       # 单文件最大大小 (MB)
+  max_backups: 5                         # 保留旧文件数量
+  max_age_days: 30                       # 保留天数
+  compress: true                         # 是否压缩旧文件
+  console: true                          # 是否同时输出到控制台
+
+# LLM 配置 - 模型无关代理层
+llm:
+  # 当前使用的 provider（可选：hunyuan / deepseek / openai / ollama / openrouter / minimax）
+  active_provider: "openrouter"
+
+  # 摘要相关配置
+  summary:
+    max_input_chars: 30000    # 最大输入字符数（超过则截断）
+    language: "zh"             # 摘要语言
+
+  # LLM 调用重试配置（应对 429 速率限制、5xx 服务端错误等）
+  retry:
+    max_retries: 3            # 最大重试次数
+    initial_interval_s: 2     # 初始等待秒数
+    max_interval_s: 30        # 最大等待秒数
+    multiplier: 2.0           # 退避倍数（指数退避）
+
+  # 各 Provider 配置（均兼容 OpenAI API 格式）
+  providers:
+    hunyuan:
+      api_base: "https://api.hunyuan.cloud.tencent.com/v1"
+      api_key: "${HUNYUAN_API_KEY}"
+      model: "hunyuan-standard"
+      max_tokens: 8000
+      temperature: 0.3
+
+    deepseek:
+      api_base: "https://api.deepseek.com/v1"
+      api_key: "${DEEPSEEK_API_KEY}"
+      model: "deepseek-chat"
+      max_tokens: 8000
+      temperature: 0.3
+
+    openai:
+      api_base: "https://api.openai.com/v1"
+      api_key: "${OPENAI_API_KEY}"
+      model: "gpt-4o-mini"
+      max_tokens: 8000
+      temperature: 0.3
+
+    ollama:
+      api_base: "http://localhost:11434/v1"
+      api_key: "ollama"
+      model: "qwen2.5:7b"
+      max_tokens: 8000
+      temperature: 0.3
+
+    openrouter:
+      api_base: "https://openrouter.ai/api/v1"
+      api_key: "${OPENROUTER_API_KEY}"
+      model: "openrouter/free"
+      max_tokens: 8000
+      temperature: 0.3
+
+    minimax:
+      api_base: "https://api.minimaxi.com/v1"
+      api_key: "${MINIMAX_API_KEY}"
+      model: "MiniMax-M2.7"
+      max_tokens: 8000
+      temperature: 0.3
